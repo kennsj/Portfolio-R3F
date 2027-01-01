@@ -1,4 +1,5 @@
 import type { AppLocale } from "../../../hooks/useI18n";
+import { usePageTransition } from "../../../hooks/usePageTransition";
 import styles from "./Header.module.scss";
 
 type HeroMetadataProps = {
@@ -7,9 +8,7 @@ type HeroMetadataProps = {
   kp: number;
   kpLabel: string;
   kpDescription: string;
-  languageSwitchLabel: string;
-  metadataRef: React.RefObject<HTMLDivElement>;
-  onToggleLocale: () => void;
+  metadataRef: React.RefObject<HTMLDivElement | null>;
 };
 
 const HeroMetadata = ({
@@ -18,20 +17,13 @@ const HeroMetadata = ({
   kp,
   kpLabel,
   kpDescription,
-  languageSwitchLabel,
   metadataRef,
-  onToggleLocale,
 }: HeroMetadataProps) => {
   const location =
     locale === "nb"
       ? "Bodø, Norge — 67° N 14° E"
       : "Bodø, Norway — 67° N 14° E";
-  const kpIndexLabel = locale === "nb" ? "KP-indeks" : "KP index";
-  const nextLocaleLabel = locale === "nb" ? "English" : "Norsk";
-  const languageClassName = `${styles["language-switch"]} ${
-    locale === "en" ? styles["language-switch-en"] : ""
-  }`;
-
+  const { transitionTo } = usePageTransition();
   return (
     <div ref={metadataRef} className={styles["metadata-rail"]}>
       <span className={styles["metadata-line"]} aria-hidden="true" />
@@ -45,7 +37,6 @@ const HeroMetadata = ({
         data-metadata-item
         aria-live="off"
       >
-        <i className={styles["clock-dot"]} aria-hidden="true" />
         <time>{localTime}</time>
       </div>
 
@@ -53,14 +44,25 @@ const HeroMetadata = ({
         className={`${styles["metadata-item"]} ${styles["kp-metric"]}`}
         data-metadata-item
       >
-        <button
-          type="button"
+        <a
+          href="#signal"
           className={styles["kp-trigger"]}
           aria-describedby="hero-kp-explainer"
+          onClick={(event) => {
+            if (
+              event.ctrlKey ||
+              event.metaKey ||
+              event.altKey ||
+              event.shiftKey
+            )
+              return;
+            event.preventDefault();
+            transitionTo("/#signal");
+          }}
         >
-          {kpIndexLabel}: {kp.toFixed(1)}
-          <i aria-hidden="true" />
-        </button>
+          <i aria-hidden="true" /> KP {kp.toFixed(1)}{" "}
+          <span aria-hidden="true">↗</span>
+        </a>
         <span
           id="hero-kp-explainer"
           role="tooltip"
@@ -69,26 +71,6 @@ const HeroMetadata = ({
           <strong>{kpLabel}</strong>
           {kpDescription}
         </span>
-      </div>
-
-      <div
-        className={`${styles["metadata-item"]} ${styles["language"]}`}
-        data-metadata-item
-      >
-        <button
-          type="button"
-          className={languageClassName}
-          onClick={onToggleLocale}
-          aria-label={`${languageSwitchLabel}: ${nextLocaleLabel}`}
-        >
-          <span className={locale === "nb" ? styles["active-locale"] : ""}>
-            NO
-          </span>
-          <i aria-hidden="true" />
-          <span className={locale === "en" ? styles["active-locale"] : ""}>
-            EN
-          </span>
-        </button>
       </div>
     </div>
   );

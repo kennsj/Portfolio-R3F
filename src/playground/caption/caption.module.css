@@ -1,0 +1,11 @@
+.caption {
+	display: flex;
+	align-items: baseline;
+	gap: 0.6rem;
+	font-size: var(--font-size-p-sm);
+	text-transform: none;
+
+	span {
+		color: var(--tertiary-color);
+	}
+}

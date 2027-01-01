@@ -1,259 +1,274 @@
 :root {
-  --max-width: 1440px;
-  --grid-unit: min(4.1666667vw, 60px);
+	--max-width: 1440px;
+	--grid-unit: min(4.1666667vw, 60px);
 
-  /* Horizontal inset: one rhythm for all front-page columns */
-  --page-gutter: clamp(1.25rem, 4vw, 3.5rem);
+	/* Horizontal inset: one rhythm for all front-page columns */
+	--page-gutter: clamp(1.125rem, 4vw, 3.5rem);
 
-  /* Vertical section rhythm — shorter on narrow viewports */
-  --padding-top: clamp(3.75rem, 11vw, 10rem);
-  --padding-bottom: clamp(3.75rem, 11vw, 10rem);
-  --margin-top: clamp(3.5rem, 10vw, 10rem);
-  --margin-block: clamp(3.25rem, 9vw, 10rem);
-  --padding-block: clamp(2.25rem, 6vw, 5rem);
+	/* Vertical section rhythm — shorter on narrow viewports */
+	--padding-top: clamp(3.75rem, 11vw, 10rem);
+	--padding-bottom: clamp(3.75rem, 11vw, 10rem);
+	--margin-top: clamp(3.5rem, 10vw, 10rem);
+	--margin-block: clamp(3.25rem, 9vw, 10rem);
+	--padding-block: clamp(2.25rem, 6vw, 5rem);
 
-  /* Inner stacks (forms, services): slightly tighter than full section gaps */
-  --stack-gap-lg: clamp(2.5rem, 7vw, 5rem);
-  --stack-gap-md: clamp(1.5rem, 4.5vw, 2.5rem);
+	/* Inner stacks (forms, services): slightly tighter than full section gaps */
+	--stack-gap-lg: clamp(2.5rem, 7vw, 5rem);
+	--stack-gap-md: clamp(1.5rem, 4.5vw, 2.5rem);
 
-  --primary-color: #ccb2b2;
-  --primary-color-50: #f2f0e980;
+	--primary-color: #ccb2b2;
+	--primary-color-50: #f2f0e980;
 
-  --tertiary-color: #91e6b2;
-  --tertiary-color-50: #91e6b280;
-  --aurora-mint: #74a36d;
-  --signal-black: #070908;
+	--tertiary-color: #91e6b2;
+	--tertiary-color-50: #91e6b280;
+	--aurora-mint: #74a36d;
+	--signal-black: #070908;
 
-  --color-black: #050706;
-  --color-black-90: #050706ec;
-  --text-light: #e8e6e3;
-  --text-muted: #b8bbb5;
-  --rule-color: color-mix(in srgb, var(--primary-color) 24%, transparent);
-  --surface-raised: rgba(12, 18, 14, 0.72);
+	--color-black: #050706;
+	--color-black-90: #050706ec;
+	--text-light: #e8e6e3;
+	--text-muted: #b8bbb5;
+	--rule-color: color-mix(in srgb, var(--primary-color) 24%, transparent);
+	--surface-raised: rgba(12, 18, 14, 0.72);
 
-  --font-size-h4: 2rem;
+	--font-size-h4: 2rem;
 
-  --font-family-syne: "Syne", sans-serif;
-  --font-family-ibm: "IBM Plex Mono", monospace;
+	--font-family-ibm: "Hanken Grotesk", sans-serif;
+	--font-family-syne: "Syne", sans-serif;
+	--font-size-label: clamp(0.75rem, 0.9vw, 0.875rem);
+	--font-size-p-sm: clamp(0.9rem, 1.08vw, 1rem);
+	--font-size-p: clamp(1rem, 1.3vw, 1.2rem);
+	--font-size-p-lg: clamp(1.35rem, 2vw, 2rem);
 
-  --font-size-h1: clamp(2.5rem, 8vw, 7rem);
-  --font-size-h2: clamp(1.75rem, 5vw, 3.5rem);
-  --font-size-h3: 1.5rem;
+	--font-size-h1: clamp(2.5rem, 8vw, 7rem);
+	--font-size-h2: clamp(1.75rem, 5vw, 3.5rem);
+	--font-size-h3: 1.5rem;
 
-  /* Editorial display ramp: prominence comes from space and contrast, not sheer scale. */
-  --type-display-hero: clamp(4rem, 8.8vw, 8.25rem);
-  --type-display-section: clamp(2.75rem, 5.6vw, 5.5rem);
-  --type-display-project: clamp(3rem, 6.25vw, 6rem);
-  --type-display-marquee: clamp(3.25rem, 6.4vw, 6.25rem);
-  --type-display-contact: clamp(4rem, 9.5vw, 8rem);
+	/* Editorial display ramp: prominence comes from space and contrast, not sheer scale. */
+	--type-display-hero: clamp(4rem, 10.6cqw, 9rem);
+	--type-display-section: clamp(2.75rem, 5.6vw, 5.5rem);
+	--type-display-project: clamp(2rem, 4.2vw, 4rem);
+	--type-display-marquee: clamp(3.25rem, 6.4vw, 6.25rem);
+	--type-display-contact: clamp(2.35rem, min(6.65vw, 10svh), 6.5rem);
 
-  /* Motion hierarchy: responsive UI, restrained content, composed hero moments. */
-  --motion-micro: 180ms;
-  --motion-ui: 320ms;
-  --motion-reveal: 720ms;
-  --motion-feature: 980ms;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-standard: cubic-bezier(0.65, 0, 0.35, 1);
-  --shift-reveal: 800ms;
-  --shift-title: 1200ms;
-  --shift-hover: 600ms;
-  --shift-ease: cubic-bezier(0.32, 0.94, 0.6, 1);
-  --shift-title-ease: cubic-bezier(0.26, 1, 0.48, 1);
+	/* Motion hierarchy: responsive UI, restrained content, composed hero moments. */
+	--motion-micro: 180ms;
+	--motion-ui: 320ms;
+	--motion-reveal: 720ms;
+	--motion-feature: 980ms;
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-standard: cubic-bezier(0.65, 0, 0.35, 1);
+	--shift-reveal: 800ms;
+	--shift-title: 1200ms;
+	--shift-hover: 600ms;
+	--shift-ease: cubic-bezier(0.32, 0.94, 0.6, 1);
+	--shift-title-ease: cubic-bezier(0.26, 1, 0.48, 1);
 }
 
 #canvas {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  max-width: 100vw;
-  /* vh first: browsers that don't support dvh still get a real height */
-  height: 100vh;
-  height: 100dvh;
-  min-height: 100vh;
-  min-height: 100dvh;
-  /*
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	max-width: 100vw;
+	/* vh first: browsers that don't support dvh still get a real height */
+	height: 100vh;
+	height: 100dvh;
+	min-height: 100vh;
+	min-height: 100dvh;
+	/*
 	 * Avoid z-index: -1 here. On iOS Safari, fixed layers with negative z-index
 	 * often paint behind the root/body background, so the scene "vanishes" on
 	 * phone while desktop still looks fine. Keep the canvas at 0 and stack page
 	 * content above it instead.
 	 */
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
+	z-index: 0;
+	overflow: hidden;
+	pointer-events: none;
 }
 
 * {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+	box-sizing: border-box;
+	padding: 0;
+	margin: 0;
+}
+
+html {
+	scroll-padding-top: 4.75rem;
 }
 
 html,
 body {
-  font-family: var(--font-family-syne);
-  color: var(--primary-color);
+	font-family: var(--font-family-syne);
+	color: var(--primary-color);
 }
 
 .home-intro-curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 450;
-  background: var(--color-black);
-  pointer-events: auto;
+	position: fixed;
+	inset: 0;
+	z-index: 450;
+	background: var(--color-black);
+	pointer-events: auto;
 }
 
 body {
-  background: var(--color-black);
-  overflow-x: clip;
+	background: var(--color-black);
+	overflow-x: clip;
 }
 
 .skip-link {
-  position: fixed;
-  top: 1rem;
-  left: 1rem;
-  z-index: 1000;
-  padding: 0.75rem 1rem;
-  background: var(--text-light);
-  color: var(--signal-black);
-  font-family: var(--font-family-ibm);
-  transform: translateY(calc(-100% - 2rem));
-  transition: transform var(--motion-micro) var(--ease-out);
+	position: fixed;
+	top: 1rem;
+	left: 1rem;
+	z-index: 1000;
+	padding: 0.75rem 1rem;
+	background: var(--text-light);
+	color: var(--signal-black);
+	font-family: var(--font-family-ibm);
+	transform: translateY(calc(-100% - 2rem));
+	transition: transform var(--motion-micro) var(--ease-out);
 
-  &:focus-visible {
-    transform: translateY(0);
-  }
+	&:focus-visible {
+		transform: translateY(0);
+	}
 }
 
 a {
-  text-decoration: none;
-  border: 0;
+	text-decoration: none;
+	border: 0;
 }
 
 p {
-  font-family: var(--font-family-syne);
-  font-size: 18px;
-  line-height: 1.4;
+	font-size: var(--font-size-p);
+	line-height: 1.5;
+	text-wrap: pretty;
+}
 
-  @media (max-width: 768px) {
-    font-size: 16px;
-  }
+.section-label {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+	color: var(--text-muted);
+	font-size: var(--font-size-label);
+	font-weight: 500;
+	line-height: 1.4;
+	text-transform: uppercase;
+
+	&::before {
+		content: "";
+		width: 0.44rem;
+		height: 0.44rem;
+		border-radius: 50%;
+		background: var(--aurora-mint);
+	}
 }
 
 h1 {
-  font-family: var(--font-family-syne);
-  font-size: clamp(2rem, 10vw, 7rem);
-  font-size: var(--font-size-h1);
-  line-height: 1.2;
-  font-weight: 400;
-  color: var(--primary-color);
+	font-family: var(--font-family-syne);
+	font-size: var(--font-size-h1);
+	line-height: 1.2;
+	font-weight: 400;
+	color: var(--primary-color);
 
-  @media (max-width: 768px) {
-    font-size: clamp(2rem, 9vw, 2.5rem);
-  }
+	@media (max-width: 768px) {
+		font-size: clamp(2rem, 9vw, 2.5rem);
+	}
 }
 
 h2 {
-  font-family: var(--font-family-syne);
-  font-size: clamp(1.5rem, 8vw, 3.5rem);
-  line-height: 1.2;
-  font-weight: 400;
-  color: var(--primary-color);
+	font-family: var(--font-family-syne);
+	font-size: clamp(1.5rem, 8vw, 3.5rem);
+	line-height: 1.2;
+	font-weight: 400;
+	color: var(--primary-color);
 
-  @media (max-width: 768px) {
-    font-size: clamp(1.5rem, 6vw, 2rem);
-  }
+	@media (max-width: 768px) {
+		font-size: clamp(1.5rem, 6vw, 2rem);
+	}
 }
 
 h3 {
-  font-size: var(--font-size-h3);
-  font-weight: 400;
-  text-transform: uppercase;
-  color: var(--text-muted);
+	font-size: var(--font-size-h3);
+	font-weight: 400;
+	text-transform: uppercase;
+	color: var(--text-muted);
 
-  @media (max-width: 768px) {
-    font-size: 1rem;
-  }
+	@media (max-width: 768px) {
+		font-size: 1rem;
+	}
 }
 
 ::selection {
-  color: var(--color-black);
-  background: var(--tertiary-color);
+	color: var(--color-black);
+	background: var(--tertiary-color);
 }
 
 h4 {
-  font-size: 1rem;
-  font-weight: 400;
-  text-transform: uppercase;
-  color: var(--text-muted);
+	font-size: 1rem;
+	font-weight: 400;
+	text-transform: uppercase;
+	color: var(--text-muted);
 }
 
 .highlight {
-  // font-family: "Playfair Display", serif;
-  font-weight: 700;
-  color: var(--tertiary-color);
-  color: transparent;
-  -webkit-text-stroke: 1px var(--tertiary-color);
+	font-weight: 700;
+	color: var(--tertiary-color);
+	color: transparent;
+	-webkit-text-stroke: 1px var(--tertiary-color);
 }
 
 main {
-  position: relative;
-  z-index: 1;
-  min-height: 100vh;
-  min-height: 100dvh;
+	position: relative;
+	z-index: 1;
+	min-height: 100vh;
+	min-height: 100dvh;
 
-  section {
-    padding-top: var(--padding-top);
-    padding-inline: var(--page-gutter);
-    width: 100%;
+	:where(section) {
+		padding-top: var(--padding-top);
+		padding-inline: var(--page-gutter);
+		width: 100%;
 
-    &[data-background-black] {
-      margin-top: var(--margin-top);
-      padding-bottom: var(--padding-bottom);
-    }
+		&[data-background-black] {
+			margin-top: var(--margin-top);
+			padding-bottom: var(--padding-bottom);
+		}
 
-    &[data-background-dark] {
-      background: var(--color-black-90);
-    }
-  }
-}
-
-@media (max-width: 768px) {
-  :root {
-    --page-gutter: 1rem;
-  }
+		&[data-background-dark] {
+			background: var(--color-black-90);
+		}
+	}
 }
 
 @media (hover: hover) and (pointer: fine) {
-  a,
-  button,
-  [data-cursor] {
-    cursor: pointer;
-  }
+	a,
+	button,
+	[data-cursor] {
+		cursor: pointer;
+	}
 }
 
 footer {
-  position: relative;
-  z-index: 1;
-  padding-inline: var(--page-gutter);
+	position: relative;
+	z-index: 1;
+	padding-inline: var(--page-gutter);
 }
 
 :focus-visible {
-  outline: 2px solid var(--tertiary-color);
-  outline-offset: 5px;
+	outline: 2px solid var(--tertiary-color);
+	outline-offset: 5px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+	html {
+		scroll-behavior: auto;
+	}
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		scroll-behavior: auto !important;
+		transition-duration: 0.01ms !important;
+	}
 }

@@ -211,7 +211,6 @@ export default function RootLayout() {
 
 	return (
 		<PointerProvider>
-			<PermissionProvider />
 			<KpProvider>
 				<HeroIntroProvider>
 					<SimpleAnalytics collectDnt />
@@ -228,6 +227,7 @@ export default function RootLayout() {
 						<div id='smooth-content'>
 							<main id='main-content' tabIndex={-1}>
 								<Outlet />
+								<PermissionProvider />
 							</main>
 							<Footer />
 						</div>

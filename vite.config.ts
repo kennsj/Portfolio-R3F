@@ -16,6 +16,19 @@ export default defineConfig({
 		},
 	},
 	plugins: [
+		{
+			name: "interaction-playground",
+			apply: "serve",
+			// Use the same document and fonts without mounting the site router.
+			transformIndexHtml: {
+				order: "pre",
+				handler(html, { originalUrl }) {
+					if (/^\/playground\/?$/.test(originalUrl?.split("?")[0] ?? "")) {
+						return html.replace("/src/main.tsx", "/src/playground/main.tsx")
+					}
+				},
+			},
+		},
 		// Must come before React plugin
 		tanstackRouter({
 			target: "react",
@@ -60,4 +73,3 @@ export default defineConfig({
 		},
 	},
 })
-

@@ -9,7 +9,7 @@
 .overview dt {
   font-family: var(--font-family-ibm);
   font-size: 0.68rem;
-  letter-spacing: 0.08em;
+  
   text-transform: uppercase;
   color: var(--case-color);
 }
@@ -34,7 +34,7 @@
     font-size: clamp(3.25rem, 6.5vw, 7rem);
     font-weight: 600;
     line-height: 0.9;
-    letter-spacing: -0.055em;
+    
   }
 
   .hero-type {
@@ -100,7 +100,7 @@
     margin: 1.5rem 0 2rem;
     font-size: clamp(1.8rem, 3.7vw, 3.5rem);
     line-height: 1.08;
-    letter-spacing: -0.04em;
+    
   }
 }
 
@@ -131,7 +131,7 @@
   > span {
     font-family: var(--font-family-ibm);
     font-size: 0.68rem;
-    letter-spacing: 0.08em;
+    
     text-transform: uppercase;
     color: var(--case-color);
   }
@@ -141,7 +141,7 @@
     font-size: clamp(3.4rem, 10vw, 9rem);
     font-weight: 400;
     line-height: 0.86;
-    letter-spacing: -0.055em;
+    
     text-transform: uppercase;
   }
 

@@ -10,7 +10,7 @@
 	white-space: nowrap;
 	font-family: var(--font-family-ibm);
 	font-size: .65rem;
-	letter-spacing: .08em;
+	
 	line-height: 1.4;
 	text-transform: uppercase;
 	color: var(--editorial-accent, var(--aurora-mint));
@@ -28,13 +28,13 @@
 	font-size: clamp(2.8rem, 6.8vw, 7rem);
 	font-weight: 400;
 	line-height: .92;
-	letter-spacing: -.05em;
+	
 }
 
 .statement :is(h1, h2, h3) {
 	margin: 0;
 	font: inherit;
-	letter-spacing: inherit;
+	
 	line-height: inherit;
 }
 
@@ -56,7 +56,7 @@
 	border-bottom: 1px solid currentColor;
 	font-family: var(--font-family-ibm);
 	font-size: .65rem;
-	letter-spacing: .08em;
+	
 	text-transform: uppercase;
 	color: inherit;
 }

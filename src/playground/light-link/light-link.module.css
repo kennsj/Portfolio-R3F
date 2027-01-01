@@ -1,0 +1,111 @@
+.link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	gap: 0.58em;
+	color: var(--text-light);
+	font-weight: 500;
+	line-height: 1.3;
+	white-space: nowrap;
+}
+
+.label {
+	position: relative;
+}
+
+.layers,
+.copy,
+.diffuse {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	color: var(--tertiary-color);
+}
+
+.layers svg {
+	position: absolute;
+}
+
+.line,
+.ribbon {
+	position: absolute;
+	inset: auto 0 -3px;
+	height: 1.5px;
+	background: currentColor;
+}
+
+.ribbon {
+	height: 6px;
+	bottom: -5px;
+}
+
+.portrait {
+	width: 2.2em;
+	aspect-ratio: 1;
+	position: relative;
+	isolation: isolate;
+	flex-shrink: 0;
+
+	img,
+	span {
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		width: 100%;
+		height: 100%;
+	}
+}
+
+.rim,
+.sync {
+	background: conic-gradient(
+		from 40deg,
+		transparent 12%,
+		var(--aurora-mint),
+		transparent 47%,
+		var(--tertiary-color),
+		transparent 90%
+	);
+	mask-image: radial-gradient(transparent 54%, black 64%);
+}
+
+.sync {
+	background: linear-gradient(115deg, transparent 30%, var(--tertiary-color));
+}
+
+.portrait .sky {
+	inset: -40% -35%;
+	width: 170%;
+	height: 180%;
+	background:
+		radial-gradient(
+			ellipse 16% 58% at 32% 54%,
+			var(--tertiary-color),
+			transparent
+		),
+		radial-gradient(
+			ellipse 18% 65% at 68% 46%,
+			var(--tertiary-color),
+			transparent
+		),
+		radial-gradient(ellipse 48% 33% at 55% 55%, var(--aurora-mint), transparent);
+}
+
+.edge {
+	background: conic-gradient(
+		from 35deg,
+		transparent 5%,
+		var(--tertiary-color),
+		transparent 45% 55%,
+		var(--tertiary-color),
+		transparent 95%
+	);
+	mask-image: radial-gradient(closest-side, transparent 88%, black 99%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.link:is(:hover, :focus-visible) {
+		color: var(--tertiary-color);
+	}
+}

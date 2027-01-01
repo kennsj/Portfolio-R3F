@@ -1,36 +1,53 @@
-import type { AppLocale } from "../../../hooks/useI18n";
-import styles from "./Header.module.scss";
+import type { AppLocale } from "../../../hooks/useI18n"
+import styles from "./Header.module.scss"
+
+const featuredProject = {
+	name: "Arnøy Brygge",
+	href: "https://arnoy-brygge.vercel.app/",
+	image: "/images/work/arnoy-brygge.png",
+	thumbnail: "/images/work/arnoy-brygge-960.webp",
+}
 
 type HeroContentProps = {
-  locale: AppLocale;
-  headingRef: React.RefObject<HTMLHeadingElement>;
-};
+	locale: AppLocale
+	headingRef: React.RefObject<HTMLHeadingElement | null>
+}
 
 const HeroContent = ({ locale, headingRef }: HeroContentProps) => (
-  <div className={styles["hero-main"]}>
-    <div className={styles["name-lockup"]}>
-      <p id="hero-role" className={styles["role"]} data-hero-support>
-        {locale === "nb" ? (
-          <>
-            Designer &amp; webutvikler
-            <br /> i Bodø
-          </>
-        ) : (
-          <>
-            Designer &amp; front-end developer
-            <br /> based in Bodø, Norway
-          </>
-        )}
-      </p>
+	<div className={styles["hero-main"]}>
+		<div className={styles["name-lockup"]}>
+			<p id='hero-role' className={styles["role"]} data-hero-support>
+				{locale === "nb" ? (
+					<>Designer &amp; webutvikler</>
+				) : (
+					<>Designer &amp; front-end developer</>
+				)}
+			</p>
 
-      <h1 ref={headingRef} aria-describedby="hero-role">
-        <span className={styles["first-name"]}>Kenneth</span>
-        <span className={styles["last-name"]} data-text="Jørgensen">
-          Jørgensen
-        </span>
-      </h1>
-    </div>
-  </div>
-);
+			<h1 ref={headingRef} aria-describedby='hero-role'>
+				<span className={styles["first-name"]}>Kenneth</span>
+				<span className={styles["last-name"]}>Jørgensen</span>
+			</h1>
+		</div>
+		<a className={styles["feature"]} href={featuredProject.href}>
+			<span className={styles["feature-label"]} data-feature-label>
+				{locale === "nb" ? "Siste prosjekt" : "Latest project"}
+			</span>
+			<span className={styles["feature-media"]} data-feature-media>
+				<img
+					src={featuredProject.image}
+					srcSet={featuredProject.thumbnail + " 960w"}
+					sizes='260px'
+					alt=''
+					loading='lazy'
+				/>
+			</span>
+			<span className={styles["caption"]} data-feature-caption>
+				{featuredProject.name}
+				<span aria-hidden='true'>↗</span>
+			</span>
+		</a>
+	</div>
+)
 
-export default HeroContent;
+export default HeroContent

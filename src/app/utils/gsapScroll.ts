@@ -1,39 +1,37 @@
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ScrollToPlugin from "gsap/ScrollToPlugin";
 import ScrollSmoother from "gsap/ScrollSmoother";
 
 gsap.registerPlugin(ScrollToPlugin, ScrollSmoother);
 
 /** Fixed nav height — keeps section headings clear of the bar */
-export const SCROLL_NAV_OFFSET_PX = 96;
+export const SCROLL_NAV_OFFSET_PX = 76;
 
 function scrollWindowToElement(el: HTMLElement, onComplete?: () => void) {
   const smoother = ScrollSmoother.get();
-  if (smoother) {
-    gsap.to(smoother, {
-      duration: 0.82,
-      ease: "power3.out",
-      scrollTop: Math.max(
+  const pin =
+    el.id === "about" ? ScrollTrigger.getById("about-reveal") : undefined;
+  // Enter About during its readable hold, including when arriving from a case study.
+  const y = pin
+    ? pin.start + (pin.end - pin.start) * 0.91
+    : Math.max(
         0,
         el.getBoundingClientRect().top +
-          smoother.scrollTop() -
+          (smoother?.scrollTop() ?? window.scrollY) -
           SCROLL_NAV_OFFSET_PX,
-      ),
-      onComplete,
-    });
+      );
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.scrollTo(0, y);
+    onComplete?.();
     return;
   }
 
-  gsap.to(window, {
+  gsap.to(smoother ?? window, {
     duration: 0.82,
     ease: "power3.out",
-    scrollTo: {
-      y: el,
-      offsetY: SCROLL_NAV_OFFSET_PX,
-      // Touch devices: default autoKill stops the tween when the browser
-      // still has touch/scroll in the same gesture as the tap (link click).
-      autoKill: false,
-    },
+    overwrite: "auto",
+    ...(smoother ? { scrollTop: y } : { scrollTo: { y, autoKill: false } }),
     onComplete,
   });
 }
@@ -78,6 +76,10 @@ export function gsapScrollToHashIdWhenReady(
 }
 
 export function gsapScrollToTop() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.scrollTo(0, 0);
+    return;
+  }
   const smoother = ScrollSmoother.get();
   if (smoother) {
     gsap.to(smoother, {

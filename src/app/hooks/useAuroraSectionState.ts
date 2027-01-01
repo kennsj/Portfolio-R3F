@@ -6,7 +6,7 @@ import {
 
 const DEFAULT_AURORA_COLOR = "#a6d59e";
 
-export function useAuroraSectionState() {
+export function useAuroraSectionState(signalColor: string) {
   useEffect(() => {
     const sections = Array.from(
       document.querySelectorAll<HTMLElement>("[data-aurora-state]"),
@@ -41,9 +41,7 @@ export function useAuroraSectionState() {
       activeSection = active;
       setAuroraPresence(Number(active.dataset.auroraPresence || 1));
 
-      if (active.dataset.auroraColor) {
-        setLightColor(active.dataset.auroraColor);
-      }
+      setLightColor(active.dataset.auroraColor ?? signalColor);
     };
 
     const scheduleUpdate = () => {
@@ -53,10 +51,12 @@ export function useAuroraSectionState() {
 
     updateAuroraState();
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("smoothscroll", scheduleUpdate);
     window.addEventListener("resize", scheduleUpdate);
 
     return () => {
       window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("smoothscroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
 
       if (frame !== null) window.cancelAnimationFrame(frame);
@@ -64,5 +64,5 @@ export function useAuroraSectionState() {
       setAuroraPresence(1);
       setLightColor(DEFAULT_AURORA_COLOR);
     };
-  }, []);
+  }, [signalColor]);
 }

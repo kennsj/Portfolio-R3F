@@ -1,0 +1,312 @@
+import { useState, type ReactNode } from "react"
+import { featuredProjects } from "../app/components/Layout/Project/project-data"
+import { defaults, useReducedMotion } from "./motion"
+import { Sky } from "./sky/sky"
+import { Caption } from "./caption/caption"
+import { LightLink } from "./light-link/light-link"
+import { HoverImage } from "./hover-image/hover-image"
+import { Entrances, entranceEffects } from "./entrances/entrances"
+import styles from "./playground.module.css"
+
+const parameters = [
+	["duration", "Duration"],
+	["intensity", "Intensity"],
+	["diffusion", "Diffusion"],
+	["displacement", "Displacement"],
+	["noise", "Noise"],
+	["spread", "Formation spread"],
+] as const
+
+const links = [
+	["underline", "Aurora underline"],
+	["ink", "Letter illumination"],
+	["echo", "Afterglow"],
+	["veil", "Polar veil"],
+] as const
+const contacts = [
+	["rim", "Rim lighting"],
+	["sky", "Aurora formation"],
+	["sync", "Portrait & underline"],
+] as const
+const hovers = [
+	["light", "Local illumination"],
+	["bend", "Atmospheric refraction"],
+	["trails", "Residual trails"],
+	["combined", "Light & displacement"],
+] as const
+
+const navigation = [
+	["work", "Work", "Prosjekter"],
+	["about", "About", "Om"],
+	["expertise", "Expertise", "Ekspertise"],
+] as const
+
+function Heading({
+	index,
+	title,
+	children,
+}: {
+	index: string
+	title: string
+	children?: ReactNode
+}) {
+	return (
+		<div className={styles["heading"]}>
+			<h2>
+				<span>{index}</span>
+				{title}
+			</h2>
+			{children}
+		</div>
+	)
+}
+
+function Options({
+	label,
+	options,
+	value,
+	onChange,
+}: {
+	label: string
+	options: string[]
+	value: number
+	onChange: (value: number) => void
+}) {
+	return (
+		<div className={styles["options"]} role='group' aria-label={label}>
+			{options.map((option, i) => (
+				<button
+					type='button'
+					key={option}
+					onClick={() => onChange(i)}
+					aria-pressed={value === i}
+				>
+					{option}
+				</button>
+			))}
+		</div>
+	)
+}
+
+function ImageView({
+	label,
+	effects,
+	selected,
+	onChange,
+}: {
+	label: string
+	effects: readonly (readonly [string, string])[]
+	selected: number | undefined
+	onChange: (index: number | undefined) => void
+}) {
+	return (
+		<label className={styles["image-view"]}>
+			View
+			<select
+				aria-label={label}
+				value={selected ?? ""}
+				onChange={(event) =>
+					onChange(
+						event.target.value === "" ? undefined : Number(event.target.value),
+					)
+				}
+			>
+				<option value=''>Compare all</option>
+				<optgroup label='Full width · 1920 px'>
+					{effects.map(([key, title], index) => (
+						<option key={key} value={index}>
+							{"ABCD"[index]} — {title}
+						</option>
+					))}
+				</optgroup>
+			</select>
+		</label>
+	)
+}
+
+export function Playground() {
+	const [values, setValues] = useState(defaults)
+	const [slow, setSlow] = useState(false)
+	const reduced = useReducedMotion()
+	const settings = { ...values, slow, reduced }
+	const [language, setLanguage] = useState(0)
+	const [entranceImage, setEntranceImage] = useState(0)
+	const [hoverImage, setHoverImage] = useState(1)
+	const [entranceView, setEntranceView] = useState<number>()
+	const [hoverView, setHoverView] = useState<number>()
+	const projects = featuredProjects.map((item) => item.name)
+	return (
+		<main className={styles["playground"]}>
+			<header className={styles["masthead"]}>
+				<Sky />
+				<div className='section-label'>Interaction studies</div>
+				<h1>Aurora playground</h1>
+			</header>
+			<div
+				className={styles["controls"]}
+				role='group'
+				aria-label='Animation settings'
+			>
+				{parameters.map(([key, label]) => {
+					const time = key === "duration"
+					const min = time ? 0.4 : 0,
+						max = time ? 5 : 2
+					const value = values[key]
+					return (
+						<label key={key}>
+							<span>{label}</span>
+							<output>
+								{time ? value.toFixed(1) + "s" : Math.round(value * 100) + "%"}
+							</output>
+							<input
+								type='range'
+								disabled={reduced}
+								min={min}
+								max={max}
+								step={time ? 0.1 : 0.05}
+								value={value}
+								aria-label={label}
+								aria-valuetext={
+									time ? value + " seconds" : Math.round(value * 100) + "%"
+								}
+								style={{
+									backgroundSize: `${(100 * (value - min)) / (max - min)}% 2px,100% 2px`,
+								}}
+								onChange={(e) =>
+									setValues({ ...values, [key]: e.currentTarget.valueAsNumber })
+								}
+							/>
+						</label>
+					)
+				})}
+				<div className={styles["actions"]}>
+					{reduced ? (
+						<span>Reduced motion</span>
+					) : (
+						<button
+							type='button'
+							className={styles["slow"]}
+							title='Play at quarter speed'
+							aria-pressed={slow}
+							onClick={() => setSlow(!slow)}
+						>
+							Slow motion
+						</button>
+					)}
+					<button
+						type='button'
+						onClick={() => {
+							setValues(defaults)
+							setSlow(false)
+						}}
+					>
+						Reset
+					</button>
+				</div>
+			</div>
+			<section>
+				<Heading index='01' title='Text links'>
+					<Options
+						label='Sample language'
+						options={["EN", "NO"]}
+						value={language}
+						onChange={setLanguage}
+					/>
+				</Heading>
+				<div className={styles["grid"]}>
+					{links.map(([effect, title], i) => (
+						<article key={effect}>
+							<Caption index={i} title={title} />
+							<div className={styles["sample"]} lang={language ? "nb" : "en"}>
+								{navigation.map(([hash, en, nb]) => (
+									<LightLink
+										key={hash}
+										effect={effect}
+										settings={settings}
+										href={(language ? "/" : "/en") + "#" + hash}
+									>
+										{language ? nb : en}
+									</LightLink>
+								))}
+							</div>
+						</article>
+					))}
+				</div>
+			</section>
+			<section>
+				<Heading index='02' title='Contact CTA' />
+				<div className={styles["grid"]}>
+					{contacts.map(([effect, title], i) => (
+						<article key={effect}>
+							<Caption index={i} title={title} />
+							<div className={styles["contact"]} lang={language ? "nb" : "en"}>
+								<LightLink
+									effect={effect}
+									href='mailto:hei@kennethjorgensen.no'
+									settings={settings}
+								>
+									{language ? "Ta kontakt" : "Get in touch"}
+								</LightLink>
+							</div>
+						</article>
+					))}
+				</div>
+			</section>
+			<section>
+				<Heading index='03' title='Image entrances'>
+					<ImageView
+						label='Entrance view'
+						effects={entranceEffects}
+						selected={entranceView}
+						onChange={setEntranceView}
+					/>
+					<Options
+						label='Entrance project'
+						options={projects}
+						value={entranceImage}
+						onChange={setEntranceImage}
+					/>
+				</Heading>
+				<Entrances
+					key={entranceImage}
+					selected={entranceView}
+					project={featuredProjects[entranceImage]}
+					settings={settings}
+				/>
+			</section>
+			<section>
+				<Heading index='04' title='Image hover'>
+					<ImageView
+						label='Hover view'
+						effects={hovers}
+						selected={hoverView}
+						onChange={setHoverView}
+					/>
+					<Options
+						label='Hover project'
+						options={projects}
+						value={hoverImage}
+						onChange={setHoverImage}
+					/>
+				</Heading>
+				<div className={styles["grid"]}>
+					{hovers.map(([effect, title], i) =>
+						hoverView !== undefined && hoverView !== i ? null : (
+							<article key={effect}>
+								<Caption index={i} title={title} />
+								<HoverImage
+									fullWidth={hoverView !== undefined}
+									key={hoverImage}
+									label={title}
+									project={featuredProjects[hoverImage]}
+									effect={effect}
+									settings={settings}
+								/>
+							</article>
+						),
+					)}
+				</div>
+			</section>
+		</main>
+	)
+}

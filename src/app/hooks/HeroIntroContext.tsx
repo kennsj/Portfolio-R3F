@@ -9,6 +9,8 @@ import {
 } from "react"
 import { useLocation } from "@tanstack/react-router"
 
+import { stripLocalePrefix } from "../utils/locale-path"
+
 type HeroIntroContextValue = {
 	homeHeroSceneReady: boolean
 	markHomeHeroSceneReady: () => void
@@ -21,23 +23,18 @@ const HeroIntroContext = createContext<HeroIntroContextValue | null>(null)
 
 export function HeroIntroProvider({ children }: { children: ReactNode }) {
 	const { pathname } = useLocation()
-	const isHome = pathname === "/"
-	const hasCompletedHomeHero = useRef(false)
-	const [homeHeroSceneReady, setHomeHeroSceneReady] = useState(false)
-
-	const [homeHeroIntroReady, setHomeHeroIntroReady] = useState(() => !isHome)
+	const isHome = stripLocalePrefix(pathname) === "/"
+	const hasCompletedHomeHero = useRef(
+		window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+	)
+	const skipIntro = !isHome || hasCompletedHomeHero.current
+	const [homeHeroSceneReady, setHomeHeroSceneReady] = useState(skipIntro)
+	const [homeHeroIntroReady, setHomeHeroIntroReady] = useState(skipIntro)
 
 	useEffect(() => {
-		setHomeHeroSceneReady(!isHome || hasCompletedHomeHero.current)
-		if (!isHome) {
-			setHomeHeroIntroReady(true)
-			return
-		}
-		if (hasCompletedHomeHero.current) {
-			setHomeHeroIntroReady(true)
-		} else {
-			setHomeHeroIntroReady(false)
-		}
+		// The static background can report ready before this parent effect runs.
+		if (!isHome || hasCompletedHomeHero.current) setHomeHeroSceneReady(true)
+		setHomeHeroIntroReady(!isHome || hasCompletedHomeHero.current)
 	}, [isHome, pathname])
 
 	const markHomeHeroSceneReady = useCallback(() => {

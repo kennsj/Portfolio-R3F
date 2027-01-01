@@ -1,22 +1,43 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { isMobile } from "react-device-detect"
 import { orientation } from "./orientationStore"
+import styles from "./permission-provider.module.css"
 
 const STORAGE_KEY = "device-orientation-permission"
 
+type OrientationEventConstructor = typeof DeviceOrientationEvent & {
+	requestPermission?: () => Promise<PermissionState>
+}
+
+function updateOrientation(event: DeviceOrientationEvent) {
+	orientation.gamma = event.gamma ?? 0
+	orientation.beta = event.beta ?? 0
+}
+
 export default function PermissionProvider() {
 	const [needed, setNeeded] = useState(false)
+	const [enabled, setEnabled] = useState(false)
 
 	useEffect(() => {
-		const orientationEvent = (window as any).DeviceOrientationEvent
+		if (!enabled) return
+		window.addEventListener("deviceorientation", updateOrientation)
+		return () =>
+			window.removeEventListener("deviceorientation", updateOrientation)
+	}, [enabled])
+
+	useEffect(() => {
+		if (!isMobile) return
+		const orientationEvent = window.DeviceOrientationEvent as
+			OrientationEventConstructor | undefined
 
 		if (
 			!orientationEvent ||
 			typeof orientationEvent.requestPermission !== "function"
 		) {
 			// Android / older iOS — no permission needed, add listener directly
-			if (orientationEvent) addListener()
+			if (orientationEvent) setEnabled(true)
 			return
 		}
 
@@ -28,9 +49,10 @@ export default function PermissionProvider() {
 			orientationEvent
 				.requestPermission()
 				.then((res: string) => {
-					if (res === "granted") addListener()
+					if (res === "granted") setEnabled(true)
+					else setNeeded(true)
 				})
-				.catch(console.error)
+				.catch(() => setNeeded(true))
 			return
 		}
 
@@ -40,26 +62,20 @@ export default function PermissionProvider() {
 		setNeeded(true)
 	}, [])
 
-	function addListener() {
-		window.addEventListener(
-			"deviceorientation",
-			(e: DeviceOrientationEvent) => {
-				orientation.gamma = e.gamma ?? 0
-				orientation.beta = e.beta ?? 0
-			},
-		)
-	}
-
 	async function handleTap() {
 		try {
-			const orientationEvent = (window as any).DeviceOrientationEvent
-			if (!orientationEvent || typeof orientationEvent.requestPermission !== "function") {
+			const orientationEvent = window.DeviceOrientationEvent as
+				OrientationEventConstructor | undefined
+			if (
+				!orientationEvent ||
+				typeof orientationEvent.requestPermission !== "function"
+			) {
 				setNeeded(false)
 				return
 			}
 			const res = await orientationEvent.requestPermission()
 			localStorage.setItem(STORAGE_KEY, res)
-			if (res === "granted") addListener()
+			if (res === "granted") setEnabled(true)
 		} catch (e) {
 			localStorage.setItem(STORAGE_KEY, "denied")
 			console.error(e)
@@ -73,23 +89,8 @@ export default function PermissionProvider() {
 	return (
 		<button
 			onClick={handleTap}
-			style={{
-				position: "fixed",
-				bottom: 24,
-				width: "75%",
-				left: "50%",
-				transform: "translateX(-50%)",
-				zIndex: 9999,
-				background: "transparent",
-				border: "1px solid rgba(255,255,255,0.2)",
-				color: "rgba(255,255,255,0.5)",
-				fontFamily: "var(--font-mono)",
-				fontSize: 11,
-				letterSpacing: "0.1em",
-				padding: "6px 14px",
-				borderRadius: 2,
-				cursor: "pointer",
-			}}
+			type='button'
+			className={styles["tilt-permission"]}
 		>
 			Tap to enable tilt <br />
 			Allows to tilt the phone to control the light

@@ -1,0 +1,58 @@
+.target {
+	touch-action: pan-y;
+	cursor: crosshair;
+}
+
+.glow,
+.traces span {
+	position: absolute;
+	pointer-events: none;
+	translate: -50% -50%;
+	background: radial-gradient(
+		ellipse closest-side,
+		var(--tertiary-color),
+		transparent
+	);
+	mix-blend-mode: screen;
+}
+
+.glow {
+	left: var(--x, 50%);
+	top: var(--y, 50%);
+
+	span {
+		position: absolute;
+		inset: -12%;
+		transform: skewX(-9deg);
+		background:
+			radial-gradient(
+				ellipse 8% 42% at 36% 49%,
+				var(--tertiary-color-50),
+				transparent
+			),
+			radial-gradient(
+				ellipse 13% 33% at 64% 32%,
+				var(--tertiary-color-50),
+				transparent
+			);
+	}
+}
+
+.traces {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	mix-blend-mode: screen;
+
+	span {
+		left: 0;
+		top: 0;
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.target:hover {
+		outline: 1px solid var(--tertiary-color);
+	}
+}

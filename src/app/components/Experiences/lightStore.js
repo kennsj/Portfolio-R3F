@@ -10,7 +10,7 @@ export function setLightColor(color) {
 }
 
 export function setAuroraPresence(presence = 1) {
-  const safePresence = Math.max(0.45, Math.min(1.2, presence));
+  const safePresence = Math.max(0, Math.min(1.2, presence));
   targetDirectionalIntensity = 8.2 * safePresence;
   targetAmbientIntensity = 2.2 * safePresence;
 }

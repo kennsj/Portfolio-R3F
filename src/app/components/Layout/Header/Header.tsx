@@ -2,17 +2,19 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import SplitText from "gsap/SplitText";
 import { useHeroIntro } from "../../../hooks/HeroIntroContext";
 import { useI18n } from "../../../hooks/useI18n";
 import { getKpLabel, useKpIndex } from "../../../hooks/useKpIndex";
-import { deterministicCharacterOrder } from "../../../hooks/use-character-reveal";
 import { useManualKp } from "../../../hooks/KpContext";
+import {
+  auroraTextRevealConfig,
+  createAuroraTextReveal,
+} from "./aurora-text-reveal";
 import HeroContent from "./hero-content";
 import HeroMetadata from "./hero-metadata";
 import styles from "./Header.module.scss";
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
 type HeaderProps = {
   signalNavIntroAfterHero?: boolean;
@@ -26,7 +28,7 @@ type HeroStyle = CSSProperties & {
 const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
   const { homeHeroSceneReady, homeHeroIntroReady, markHomeHeroIntroComplete } =
     useHeroIntro();
-  const { locale, t, toggleLocale } = useI18n();
+  const { locale } = useI18n();
   const { data } = useKpIndex();
   const { manualKp } = useManualKp();
   const kp = manualKp ?? data?.latest ?? 0;
@@ -40,36 +42,37 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
     "--aurora-stroke-opacity": 0.2 + normalizedKp * 0.35,
     "--aurora-stroke-glow": `${0.5 + normalizedKp * 1.6}px`,
   };
-  const [localTime, setLocalTime] = useState("-- : -- : --");
+  const [localTime, setLocalTime] = useState("--:--:--");
   const [heroIntroStarted, setHeroIntroStarted] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const metadataRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const clock = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Oslo",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      timeZoneName: "short",
+    });
     const updateLocalTime = () => {
-      const parts = new Intl.DateTimeFormat(
-        locale === "nb" ? "nb-NO" : "en-GB",
-        {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          timeZone: "Europe/Oslo",
-          hour12: false,
-        },
-      ).formatToParts(new Date());
-      const readPart = (type: Intl.DateTimeFormatPartTypes) =>
-        parts.find((part) => part.type === type)?.value ?? "--";
+      const parts = clock.formatToParts(new Date());
+      const time = parts
+        .filter(({ type }) => type !== "timeZoneName")
+        .map(({ value }) => value)
+        .join("")
+        .trim();
+      const zone = parts.find(({ type }) => type === "timeZoneName")?.value;
       setLocalTime(
-        `${readPart("hour")} : ${readPart("minute")} : ${readPart("second")}`,
+        `${time} ${zone === "GMT+2" || zone === "CEST" ? "CEST" : "CET"}`,
       );
     };
-
     updateLocalTime();
     const timer = window.setInterval(updateLocalTime, 1_000);
 
     return () => window.clearInterval(timer);
-  }, [locale]);
+  }, []);
 
   useGSAP(
     () => {
@@ -104,7 +107,15 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
       let timeline: gsap.core.Timeline | null = null;
       let metadataTimeline: gsap.core.Timeline | null = null;
       let metadataObserver: ResizeObserver | null = null;
-      const headingSplits: SplitText[] = [];
+      let navTargets: NodeListOf<Element> | undefined;
+      let cleanupReveal: (() => void) | undefined;
+      const motionPreference = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      );
+      const finishIntro = () => {
+        if (motionPreference.matches) timeline?.progress(1);
+      };
+      motionPreference.addEventListener("change", finishIntro);
 
       document.fonts.ready.then(() => {
         if (cancelled || !header.isConnected) return;
@@ -117,9 +128,7 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
           "[data-hero-support]",
         );
         const heading = headingRef.current;
-        const reducedMotion = window.matchMedia(
-          "(prefers-reduced-motion: reduce)",
-        ).matches;
+        const reducedMotion = motionPreference.matches;
         const metadata = metadataRef.current;
         const metadataLine = metadata?.querySelector<HTMLElement>(
           `.${styles["metadata-line"]}`,
@@ -135,7 +144,7 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
 
           metadataTimeline?.kill();
           const railRect = metadata.getBoundingClientRect();
-          const lineDuration = 1.35;
+          const lineDuration = 0.77;
           metadataTimeline = gsap.timeline();
           metadataTimeline.fromTo(
             metadataLine,
@@ -161,12 +170,11 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
               { autoAlpha: 0 },
               {
                 autoAlpha: 1,
-                // Each item should complete as the line reaches its end,
-                // rather than continuing after the rail has finished.
-                duration: 0.2,
+                y: 0,
+                duration: 0.26,
                 ease: "power2.out",
               },
-              lineDuration,
+              lineDuration * (1 - Math.cbrt(1 - itemProgress)),
             );
           });
 
@@ -189,7 +197,7 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
         }
 
         if (!reducedMotion) {
-          gsap.set(supporting, { autoAlpha: 0, filter: "blur(10px)" });
+          gsap.set(supporting, { autoAlpha: 0, filter: "blur(4px)" });
         }
 
         if (canvas) {
@@ -204,7 +212,7 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
               autoAlpha: 1,
               filter: "brightness(1)",
               scale: 1,
-              duration: reducedMotion ? 0.2 : 1.8,
+              duration: reducedMotion ? 0 : 1.4,
               ease: "power3.out",
             },
             0,
@@ -216,7 +224,7 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
             curtain,
             {
               autoAlpha: 0,
-              duration: reducedMotion ? 0.2 : 1.5,
+              duration: reducedMotion ? 0 : 1.1,
               ease: "power2.out",
             },
             reducedMotion ? 0 : 0.15,
@@ -226,122 +234,28 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
         timeline.set(
           header,
           { autoAlpha: 1, visibility: "visible" },
-          reducedMotion ? 0 : 0.3,
+          reducedMotion ? 0 : 0.2,
         );
-        let headingRevealEnd = 0.45;
-        let metadataStart = headingRevealEnd;
+        const headingRevealEnd = reducedMotion
+          ? 0
+          : auroraTextRevealConfig.duration;
+        const metadataStart = headingRevealEnd * 0.45;
+        const supportingStart = headingRevealEnd * 0.35;
 
-        if (heading && !reducedMotion) {
-          gsap.set(heading, { autoAlpha: 1, filter: "none" });
-
-          try {
-            const characterDuration = 1.05;
-            const characterStagger = 0.028;
-            let firstNameRevealDuration = characterDuration;
-            const nameLines = [
-              heading.querySelector<HTMLElement>(`.${styles["first-name"]}`),
-              heading.querySelector<HTMLElement>(`.${styles["last-name"]}`),
-            ];
-
-            nameLines.forEach((nameLine, lineIndex) => {
-              if (!nameLine) return;
-
-              const split = SplitText.create(nameLine, {
-                type: "words,chars",
-              });
-              headingSplits.push(split);
-              const characters = split.chars;
-              const characterOrder = deterministicCharacterOrder(
-                characters.length,
-              );
-              const characterRank = new Map(
-                characterOrder.map((characterIndex, rank) => [
-                  characterIndex,
-                  rank,
-                ]),
-              );
-              const initialBlur = "32px";
-
-              if (lineIndex === 0) {
-                firstNameRevealDuration =
-                  characterDuration +
-                  Math.max(0, characters.length - 1) * characterStagger;
-              } else {
-                nameLine.dataset.revealing = "true";
-              }
-
-              gsap.set(characters, {
-                autoAlpha: 0,
-                filter: `blur(${initialBlur})`,
-              });
-              const characterRevealStart =
-                lineIndex === 0 ? 0.45 : 0.45 + firstNameRevealDuration * 0.5;
-              const characterRevealEnd =
-                characterRevealStart +
-                characterDuration +
-                Math.max(0, characters.length - 1) * characterStagger;
-              if (lineIndex === 1) {
-                metadataStart =
-                  characterRevealStart +
-                  (characterRevealEnd - characterRevealStart) * 0.5;
-              }
-              headingRevealEnd = Math.max(headingRevealEnd, characterRevealEnd);
-
-              timeline?.fromTo(
-                characters,
-                { autoAlpha: 0, filter: `blur(${initialBlur})` },
-                {
-                  autoAlpha: 1,
-                  filter: "blur(0px)",
-                  duration: characterDuration,
-                  stagger: (characterIndex) =>
-                    (characterRank.get(characterIndex) ?? characterIndex) *
-                    characterStagger,
-                  ease: "power2.out",
-                },
-                characterRevealStart,
-              );
-
-              if (lineIndex === 1) {
-                timeline?.call(
-                  () => nameLine.removeAttribute("data-revealing"),
-                  [],
-                  characterRevealEnd,
-                );
-              }
-            });
-          } catch {
-            heading
-              .querySelector<HTMLElement>(`.${styles["last-name"]}`)
-              ?.removeAttribute("data-revealing");
-            headingSplits.forEach((split) => split.revert());
-            headingSplits.length = 0;
-            timeline.fromTo(
-              heading,
-              { autoAlpha: 0, filter: "blur(12px)" },
-              {
-                autoAlpha: 1,
-                filter: "blur(0px)",
-                duration: 1.05,
-                ease: "power2.out",
-              },
-              0.45,
-            );
-            headingRevealEnd = 1.5;
-          }
-        } else if (heading) {
-          gsap.set(heading, { autoAlpha: 1, filter: "none" });
-        }
-
-        const supportingStart = reducedMotion ? 0.15 : headingRevealEnd + 0.15;
         const supportingEnd = reducedMotion
           ? supportingStart
           : supportingStart + 0.7 + Math.max(0, supporting.length - 1) * 0.06;
 
         if (!reducedMotion) {
+          const reveal = heading && createAuroraTextReveal(heading);
+          if (reveal) {
+            cleanupReveal = reveal.cleanup;
+            timeline.add(reveal.timeline, 0);
+          }
+
           timeline.fromTo(
             supporting,
-            { autoAlpha: 0, filter: "blur(10px)" },
+            { autoAlpha: 0, filter: "blur(4px)" },
             {
               autoAlpha: 1,
               filter: "blur(0px)",
@@ -351,16 +265,53 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
             },
             supportingStart,
           );
-        }
-
-        if (!reducedMotion) {
+          const nav = document.querySelector("[data-site-nav]");
+          const enter = (targets: NodeListOf<Element>, start: number) => {
+            if (!targets.length) return;
+            timeline?.fromTo(
+              targets,
+              { autoAlpha: 0, y: 6 },
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.52,
+                stagger: 0.055,
+                ease: "power2.out",
+              },
+              headingRevealEnd * start,
+            );
+          };
+          if (nav) {
+            navTargets = nav.querySelectorAll(
+              "[data-intro-logo], [data-intro-link]",
+            );
+            enter(nav.querySelectorAll("[data-intro-logo]"), 0.35);
+            enter(nav.querySelectorAll("[data-intro-link]"), 0.55);
+          }
+          enter(header.querySelectorAll("[data-feature-label]"), 0.59);
+          const media = header.querySelector("[data-feature-media]");
+          if (media)
+            timeline.fromTo(
+              media,
+              { clipPath: "inset(100% 0 0 0)" },
+              {
+                clipPath: "inset(0% 0 0 0)",
+                duration: headingRevealEnd * 0.35,
+                ease: "power3.out",
+                clearProps: "clipPath",
+              },
+              headingRevealEnd * 0.65,
+            );
+          enter(header.querySelectorAll("[data-feature-caption]"), 0.76);
           timeline.call(() => buildMetadataTimeline(), [], metadataStart);
         }
 
         // Keep the hero in its intro state until the support copy has fully
         // revealed. Releasing earlier at metadataStart causes the ready-state
         // rerender to force-show the copy before its fade timeline runs.
-        const heroIntroRelease = supportingEnd;
+        const heroIntroRelease = reducedMotion
+          ? 0
+          : Math.max(headingRevealEnd, supportingEnd, metadataStart + 1.03);
         timeline.call(markHomeHeroIntroComplete, [], heroIntroRelease);
         timeline.call(
           () => setHeroIntroStarted(true),
@@ -371,17 +322,18 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
 
       return () => {
         cancelled = true;
+        motionPreference.removeEventListener("change", finishIntro);
         timeline?.kill();
         metadataTimeline?.kill();
         metadataObserver?.disconnect();
-        headingRef.current
-          ?.querySelector<HTMLElement>(`.${styles["last-name"]}`)
-          ?.removeAttribute("data-revealing");
-        headingSplits.forEach((split) => split.revert());
+        if (navTargets?.length)
+          gsap.set(navTargets, { clearProps: "opacity,visibility,transform" });
+        cleanupReveal?.();
       };
     },
     {
       scope: headerRef,
+      revertOnUpdate: true,
       dependencies: [
         signalNavIntroAfterHero,
         homeHeroSceneReady,
@@ -402,15 +354,15 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
         return;
       }
 
-      gsap.to(heading, {
-        yPercent: -12,
+      gsap.to(header.querySelector(`.${styles["name-lockup"]}`), {
+        yPercent: -9,
         autoAlpha: 0,
         ease: "none",
         scrollTrigger: {
           trigger: header,
           start: "top top",
-          end: "bottom top",
-          scrub: 0.7,
+          end: "85% top",
+          scrub: 0.3,
         },
       });
     },
@@ -439,9 +391,7 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
         kp={kp}
         kpLabel={kpLabel}
         kpDescription={kpDescription}
-        languageSwitchLabel={t.languageSwitchLabel}
         metadataRef={metadataRef}
-        onToggleLocale={toggleLocale}
       />
     </header>
   );

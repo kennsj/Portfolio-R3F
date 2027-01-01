@@ -1,0 +1,397 @@
+.section {
+	position: relative;
+	max-width: var(--max-width);
+	margin-inline: auto;
+	padding-block: clamp(3rem, 5vw, 5rem) var(--padding-block);
+	overflow: clip;
+}
+
+.showcase {
+	display: grid;
+	row-gap: var(--stack-gap-md);
+	margin-bottom: var(--stack-gap-lg);
+}
+
+.project-intro {
+	display: grid;
+	margin-bottom: var(--stack-gap-lg);
+	grid-template-columns: 1fr 1fr;
+	align-items: start;
+
+	p {
+		max-width: 33ch;
+		font-size: var(--font-size-p-lg);
+		line-height: 1.22;
+		text-wrap: balance;
+	}
+}
+
+.caption,
+.project-title {
+	font-weight: 500;
+	line-height: 1.08;
+	text-transform: none;
+	color: inherit;
+}
+
+.feature {
+	display: grid;
+	grid-template-columns: 63% 24% 13%;
+	grid-template-areas: "title discipline status" "image image image";
+	align-items: center;
+	row-gap: var(--stack-gap-md);
+	min-width: 0;
+
+	.status {
+		grid-area: status;
+	}
+}
+
+.caption {
+	grid-area: title;
+	font-size: clamp(1.875rem, 3.25vw, 3.25rem);
+}
+
+.discipline {
+	grid-area: discipline;
+}
+
+.toggle {
+	width: 100%;
+	background: none;
+	color: inherit;
+	font: inherit;
+	border: none;
+	text-align: left;
+	transition: color var(--motion-ui);
+
+	&:is(:hover, :focus-visible) {
+		color: var(--text-light);
+	}
+}
+
+.frame {
+	grid-area: image;
+	width: 100%;
+	overflow: hidden;
+	display: block;
+	aspect-ratio: 3840 / 1960;
+	background: var(--surface-raised);
+
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+}
+
+.caption,
+.toggle {
+	display: flex;
+	align-items: center;
+	gap: clamp(0.75rem, 1.4vw, 1.375rem);
+}
+
+.number {
+	align-self: flex-start;
+	padding-top: 0.32em;
+	font-size: var(--font-size-label);
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted);
+}
+
+@media (min-width: 769px) {
+	.feature + .feature {
+		grid-template-columns: 26% 50% 24%;
+		grid-template-areas: "title image status" "discipline image .";
+		grid-template-rows: auto 1fr;
+		align-items: start;
+		row-gap: 1.5rem;
+		margin-top: var(--stack-gap-lg);
+
+		.discipline {
+			padding-inline: clamp(1.7rem, 2.5vw, 2.4rem) 0.75rem;
+		}
+
+		.frame {
+			aspect-ratio: 3837 / 1952;
+		}
+	}
+}
+
+.index {
+	list-style: none;
+	border-bottom: 1px solid var(--rule-color);
+}
+
+.project-item {
+	position: relative;
+	transition: opacity var(--motion-ui) ease;
+}
+
+.index:has([data-active]) .project-item:not([data-active]) {
+	opacity: 0.78;
+}
+
+.project-rule {
+	display: block;
+	height: 1px;
+	background: var(--rule-color);
+	transform-origin: left;
+}
+
+.row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 24% 13%;
+	align-items: center;
+}
+
+.project-title {
+	font-size: clamp(1.75rem, 2.8vw, 2.75rem);
+
+	@media (min-width: 769px) {
+		max-width: min(35vw, 31rem);
+	}
+}
+
+.toggle {
+	padding-block: clamp(1.45rem, 1.75vw, 1.7rem);
+
+	&:is(:hover, :focus-visible) .plus {
+		color: var(--tertiary-color);
+	}
+}
+
+.plus {
+	position: relative;
+	width: 0.85rem;
+	height: 0.85rem;
+	color: var(--text-muted);
+	transition: color var(--motion-ui);
+
+	&::before,
+	&::after {
+		content: "";
+		position: absolute;
+		inset: 45% 0;
+		background: currentColor;
+	}
+
+	&::after {
+		rotate: 90deg;
+		transition: rotate var(--motion-ui) var(--ease-out);
+	}
+}
+
+.toggle[aria-expanded="true"] .plus::after {
+	rotate: 0deg;
+}
+
+.discipline,
+.role {
+	font-size: var(--font-size-label);
+	text-transform: uppercase;
+	color: var(--text-muted);
+}
+
+.action,
+.status {
+	display: inline-flex;
+	align-items: center;
+	justify-self: end;
+	gap: 0.55rem;
+	min-height: 2.75rem;
+	font-size: var(--font-size-p-sm);
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.action {
+	color: var(--tertiary-color);
+}
+
+.status {
+	color: var(--text-muted);
+
+	&::after {
+		content: "";
+		width: 0.35rem;
+		height: 0.35rem;
+		border-radius: 50%;
+		background: var(--aurora-mint);
+	}
+}
+
+.inline-preview:not([hidden]) {
+	display: grid;
+	grid-template-columns: 1fr 2fr;
+	padding-block: 0.75rem var(--stack-gap-md);
+	animation: appear var(--motion-ui) var(--ease-out);
+}
+
+.inline-preview {
+	p {
+		padding-right: var(--page-gutter);
+		max-width: 36ch;
+	}
+
+	img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+}
+
+@keyframes appear {
+	from {
+		opacity: 0;
+		translate: 0 0.5rem;
+	}
+}
+
+.hover-preview {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 80;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	pointer-events: none;
+	overflow: visible;
+}
+
+.preview-position {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 19%;
+	aspect-ratio: 4 / 3;
+	transform: translate(-50%, -50%);
+}
+
+.preview-reveal {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	will-change: transform;
+}
+
+.preview-media {
+	position: absolute;
+	inset: 0;
+	will-change: transform;
+}
+
+.hover-preview img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+	object-fit: contain;
+	opacity: 0;
+}
+
+.project-transition-overlay {
+	position: fixed;
+	z-index: 350;
+	pointer-events: none;
+	overflow: hidden;
+	will-change: inset, width, height, transform, opacity;
+
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+}
+
+@media (max-width: 1024px) {
+	.row {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.role {
+		grid-area: 2 / 1 / auto / -1;
+		margin-bottom: 1.25rem;
+	}
+
+	.toggle {
+		padding-block: 1rem;
+	}
+
+	.feature {
+		grid-template-columns: 50% 30% 20%;
+	}
+
+	.preview-position {
+		width: 16%;
+	}
+}
+
+@media (max-width: 768px) {
+	.project-intro {
+		grid-template-columns: 1fr;
+		gap: 1.25rem;
+	}
+
+	.feature {
+		grid-template-columns: 1fr auto;
+		grid-template-areas: "title title" "discipline status" "image image";
+		row-gap: 0.75rem;
+
+		.status {
+			min-height: auto;
+		}
+	}
+
+	.feature + .feature {
+		margin-top: var(--stack-gap-md);
+	}
+
+	.frame {
+		aspect-ratio: 1.42;
+	}
+
+	.inline-preview:not([hidden]) {
+		grid-template-columns: 1fr;
+		gap: 1rem;
+	}
+
+	.project-title {
+		font-size: clamp(1.5rem, 5.6vw, 2rem);
+	}
+}
+
+@media (max-width: 540px) {
+	.row {
+		padding-block: 0.5rem;
+	}
+
+	.project-title {
+		grid-column: 1 / -1;
+	}
+
+	.toggle {
+		padding-block: 0.6rem;
+	}
+
+	.plus {
+		margin-left: auto;
+	}
+
+	.role {
+		grid-column: 1;
+		margin: 0;
+		padding-right: 0.5rem;
+	}
+}
+
+@media (max-width: 768px), (hover: none), (prefers-reduced-motion: reduce) {
+	.hover-preview {
+		display: none;
+	}
+}

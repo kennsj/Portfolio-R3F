@@ -1,0 +1,10 @@
+.tilt-permission {
+  display: block;
+  margin: 0 auto 2.5rem;
+  padding: 0.75rem var(--page-gutter);
+  border: 1px solid var(--rule-color);
+  background: var(--signal-black);
+  color: var(--text-light);
+  font: inherit;
+  font-size: var(--font-size-p-sm);
+}

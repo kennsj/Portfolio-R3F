@@ -1,0 +1,48 @@
+.grid {
+	composes: grid from "../playground.module.css";
+}
+
+.legend,
+.transport {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.legend {
+	gap: 0.45rem;
+	font-size: 0.875rem;
+}
+
+.transport {
+	margin-top: 1rem;
+	font-size: 0.9rem;
+
+	button:first-child {
+		color: var(--tertiary-color);
+	}
+
+	button[aria-pressed="true"] {
+		background: var(--surface-raised);
+		box-shadow: 0 0 0 1px var(--tertiary-color-50);
+		border-radius: 0.4rem;
+	}
+
+	button[aria-pressed] {
+		padding-inline: 0.5rem;
+	}
+
+	span {
+		min-width: 3em;
+		text-align: right;
+	}
+}
+
+@media (700px < width <= 940px), (1120px < width <= 1240px) {
+	.legend {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0;
+	}
+}

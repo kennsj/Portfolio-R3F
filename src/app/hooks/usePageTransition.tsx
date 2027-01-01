@@ -11,7 +11,7 @@ import {
   DEFAULT_PAGE_LIGHT_COLOR,
   PAGE_LIGHT_COLORS,
 } from "../pageLightColors";
-import { gsapScrollToTop } from "../utils/gsapScroll";
+import { gsapScrollToHashId, gsapScrollToTop } from "../utils/gsapScroll";
 import { useManualKp } from "./KpContext";
 import { useI18n } from "./useI18n";
 import { getKpWaveSpeedMultiplier, useKpIndex } from "./useKpIndex";
@@ -44,7 +44,7 @@ function splitInternalHref(href: string): { to: string; hash?: string } {
 
 export function usePageTransition() {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, hash: currentHash } = useLocation();
   const { locale } = useI18n();
   const { data } = useKpIndex();
   const { manualKp } = useManualKp();
@@ -62,6 +62,10 @@ export function usePageTransition() {
     // Same route: never fade main out (that left opacity at 0 when pathname did not change).
     if (targetPath === currentPath) {
       if (hash) {
+        if (hash === currentHash) {
+          gsapScrollToHashId(hash);
+          return;
+        }
         void navigate({
           to: targetPath,
           hash,

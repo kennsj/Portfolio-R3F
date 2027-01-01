@@ -1,460 +1,356 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import ScrollSmoother from "gsap/ScrollSmoother";
-import { useKpIndex, getKpColor } from "../../../hooks/useKpIndex";
-import { useManualKp } from "../../../hooks/KpContext";
-import { usePageTransition } from "../../../hooks/usePageTransition";
-import { useHeroIntro } from "../../../hooks/HeroIntroContext";
-import { useI18n } from "../../../hooks/useI18n";
-import styles from "./Nav.module.scss";
-import AnimatedLink from "../../UI/AnimatedLink/AnimatedLink";
+import { useEffect, useRef, useState, type MouseEvent } from "react"
+import { useGSAP } from "@gsap/react"
+import gsap from "gsap"
+import { useLocation } from "@tanstack/react-router"
+import { stripLocalePrefix } from "../../../utils/locale-path"
+import { usePageTransition } from "../../../hooks/usePageTransition"
+import { useHeroIntro } from "../../../hooks/HeroIntroContext"
+import { useI18n } from "../../../hooks/useI18n"
+import styles from "./Nav.module.scss"
+import AnimatedLink from "../../UI/AnimatedLink/AnimatedLink"
 
 const Nav = () => {
-  const navRef = useRef<HTMLElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-  const [open, setOpen] = useState(false);
-  const [kpOpen, setKpOpen] = useState(false);
-  const [pastHero, setPastHero] = useState(false);
-  const [navHidden, setNavHidden] = useState(false);
-  const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [navIntroStarted, setNavIntroStarted] = useState(false);
-  const { data } = useKpIndex();
-  const { manualKp } = useManualKp();
-  const { locale, t, toggleLocale } = useI18n();
-  const { transitionTo } = usePageTransition();
-  const { homeHeroIntroReady } = useHeroIntro();
-  const kp = manualKp ?? data?.latest ?? 0;
-  const kpDescription =
-    locale === "nb"
-      ? "KP måler global geomagnetisk aktivitet fra 0–9. Høyere tall betyr sterkere nordlys og større sjanse for synlighet lenger sør."
-      : "KP measures global geomagnetic activity from 0–9. A higher reading means a stronger aurora with a better chance of visibility farther south.";
+	const { pathname } = useLocation()
+	const isHome = stripLocalePrefix(pathname) === "/"
+	const panelRef = useRef<HTMLDivElement>(null)
+	const menuButtonRef = useRef<HTMLButtonElement>(null)
+	const previousFocusRef = useRef<HTMLElement | null>(null)
+	const [open, setOpen] = useState(false)
+	const [pastHero, setPastHero] = useState(false)
+	const [navHidden, setNavHidden] = useState(false)
+	const [activeSection, setActiveSection] = useState<string | null>(null)
+	const { locale, t, toggleLocale } = useI18n()
+	const { transitionTo } = usePageTransition()
+	const { homeHeroIntroReady } = useHeroIntro()
 
-  useEffect(() => {
-    let previousScrollY = ScrollSmoother.get()?.scrollTop() ?? window.scrollY;
-    const updateHeaderState = () => {
-      const scrollY = ScrollSmoother.get()?.scrollTop() ?? window.scrollY;
-      const scrollingDown = scrollY > previousScrollY + 1;
-      const scrollingUp = scrollY < previousScrollY - 1;
-      previousScrollY = scrollY;
+	useEffect(() => {
+		const desktop = window.matchMedia("(min-width: 960px)")
+		const closeOnDesktop = () => {
+			if (desktop.matches) setOpen(false)
+		}
+		desktop.addEventListener("change", closeOnDesktop)
+		let previousScrollY = window.scrollY
+		const updateHeaderState = () => {
+			const scrollY = Math.max(0, window.scrollY)
+			const compact = !isHome || scrollY > 64
+			setPastHero(compact)
+			if (open || !compact || scrollY < 80) {
+				setNavHidden(false)
+			} else if (Math.abs(scrollY - previousScrollY) < 6) {
+				return
+			} else {
+				setNavHidden(scrollY > previousScrollY)
+			}
+			previousScrollY = scrollY
+		}
 
-      setPastHero((current) => {
-        const next = scrollY > window.innerHeight * 0.8;
-        return current === next ? current : next;
-      });
+		updateHeaderState()
+		window.addEventListener("scroll", updateHeaderState, { passive: true })
+		window.addEventListener("resize", updateHeaderState)
+		return () => {
+			desktop.removeEventListener("change", closeOnDesktop)
+			window.removeEventListener("scroll", updateHeaderState)
+			window.removeEventListener("resize", updateHeaderState)
+		}
+	}, [open, isHome])
 
-      setNavHidden((current) => {
-        if (open) return false;
-        if (scrollY <= window.innerHeight * 0.8) return false;
-        if (scrollingDown) return true;
-        if (scrollingUp) return false;
-        return current;
-      });
-    };
+	useEffect(() => {
+		if (!isHome) {
+			setActiveSection("page")
+			return
+		}
 
-    const onScroll = () => updateHeaderState();
-    updateHeaderState();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, [open]);
+		const sectionIds = ["about", "work", "expertise", "signal", "contact"]
+		const sections = sectionIds
+			.map((id) => document.getElementById(id))
+			.filter((section): section is HTMLElement => section !== null)
+		const visibleSections = new Map<string, IntersectionObserverEntry>()
+		const observer = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					if (entry.isIntersecting) {
+						visibleSections.set(entry.target.id, entry)
+					} else {
+						visibleSections.delete(entry.target.id)
+					}
+				})
 
-  useEffect(() => {
-    if (window.location.pathname !== "/" && window.location.pathname !== "") {
-      setActiveSection("page");
-      return;
-    }
+				const active = [...visibleSections.values()].sort(
+					(a, b) => b.intersectionRatio - a.intersectionRatio,
+				)[0]
+				setActiveSection(active?.target.id ?? null)
+			},
+			{
+				rootMargin: "-45% 0px -45% 0px",
+				threshold: [0, 0.01, 0.5, 1],
+			},
+		)
 
-    const sectionIds = ["about", "work", "expertise", "signal", "contact"];
-    const sections = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((section): section is HTMLElement => section !== null);
-    const visibleSections = new Map<string, IntersectionObserverEntry>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            visibleSections.set(entry.target.id, entry);
-          } else {
-            visibleSections.delete(entry.target.id);
-          }
-        });
+		sections.forEach((section) => observer.observe(section))
+		return () => observer.disconnect()
+	}, [isHome, locale])
 
-        const active = [...visibleSections.values()].sort(
-          (a, b) => b.intersectionRatio - a.intersectionRatio,
-        )[0];
-        setActiveSection(active?.target.id ?? null);
-      },
-      {
-        rootMargin: "-45% 0px -45% 0px",
-        threshold: [0, 0.01, 0.5, 1],
-      },
-    );
+	useEffect(() => {
+		const panel = panelRef.current
+		if (!panel) return
+		panel.inert = !open
+		if (!open) {
+			previousFocusRef.current?.focus({ preventScroll: true })
+			previousFocusRef.current = null
+			return
+		}
 
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
+		const focusable = Array.from(
+			panel.querySelectorAll<HTMLElement>("a, button"),
+		)
+		focusable[0]?.focus({ preventScroll: true })
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key === "Escape") {
+				setOpen(false)
+				menuButtonRef.current?.focus()
+				return
+			}
+			if (event.key !== "Tab" || focusable.length === 0) return
+			const first = focusable[0]
+			const last = focusable[focusable.length - 1]
+			if (event.shiftKey && document.activeElement === first) {
+				event.preventDefault()
+				last.focus()
+			} else if (!event.shiftKey && document.activeElement === last) {
+				event.preventDefault()
+				first.focus()
+			}
+		}
+		document.addEventListener("keydown", onKey)
+		document.body.style.overflow = "hidden"
+		return () => {
+			document.removeEventListener("keydown", onKey)
+			document.body.style.overflow = ""
+		}
+	}, [open])
 
-  useEffect(() => {
-    const panel = panelRef.current;
-    if (!panel) return;
-    panel.inert = !open;
-    if (!open) {
-      previousFocusRef.current?.focus();
-      previousFocusRef.current = null;
-      return;
-    }
+	useGSAP(
+		() => {
+			const panel = panelRef.current
+			if (!panel) return
+			const links = panel.querySelectorAll<HTMLElement>(
+				`.${styles["menu-links"]} a`,
+			)
+			gsap.killTweensOf([panel, ...links])
+			const reduced = window.matchMedia(
+				"(prefers-reduced-motion: reduce)",
+			).matches
+			gsap.set(panel, {
+				pointerEvents: open ? "auto" : "none",
+				...(open ? { visibility: "visible" } : {}),
+			})
+			gsap.to(panel, {
+				autoAlpha: open ? 1 : 0,
+				clipPath: open ? "inset(0 0 0% 0)" : "inset(0 0 100% 0)",
+				duration: reduced ? 0 : open ? 0.52 : 0.32,
+				ease: "power3.out",
+			})
+			if (open && !reduced) {
+				gsap.fromTo(
+					links,
+					{ yPercent: 32, opacity: 0 },
+					{
+						yPercent: 0,
+						opacity: 1,
+						duration: 0.46,
+						stagger: 0.045,
+						ease: "power3.out",
+					},
+				)
+			}
+		},
+		{ dependencies: [open], scope: panelRef },
+	)
 
-    const focusable = Array.from(
-      panel.querySelectorAll<HTMLElement>("a, button"),
-    );
-    focusable[0]?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        menuButtonRef.current?.focus();
-        return;
-      }
-      if (event.key !== "Tab" || focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [open]);
+	const go = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+		event.preventDefault()
+		setOpen(false)
+		transitionTo(href)
+	}
 
-  useGSAP(
-    () => {
-      if (!navRef.current) return;
-      if (!homeHeroIntroReady) {
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          gsap.set(navRef.current, { autoAlpha: 1, y: 0 });
-        } else {
-          gsap.set(navRef.current, { autoAlpha: 0, y: -12 });
-        }
-        return;
-      }
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        gsap.set(navRef.current, { autoAlpha: 1, y: 0 });
-        gsap.set(navRef.current, {
-          clearProps: "opacity,visibility,transform",
-        });
-        setNavIntroStarted(true);
-        return;
-      }
-      gsap.set(navRef.current, { autoAlpha: 0, y: -12 });
-      gsap.fromTo(
-        navRef.current,
-        { autoAlpha: 0, y: -12 },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: 0.8,
-          ease: "power2.out",
-          onComplete: () =>
-            gsap.set(navRef.current, {
-              clearProps: "opacity,visibility,transform",
-            }),
-        },
-      );
-      setNavIntroStarted(true);
-    },
-    { dependencies: [homeHeroIntroReady], scope: navRef },
-  );
+	const toggleMenu = () => {
+		if (!open) previousFocusRef.current = menuButtonRef.current
+		setOpen((value) => !value)
+	}
 
-  useGSAP(
-    () => {
-      const panel = panelRef.current;
-      if (!panel) return;
-      const links = panel.querySelectorAll<HTMLElement>(
-        `.${styles.menuLinks} a`,
-      );
-      if (open) {
-        gsap.set(panel, { pointerEvents: "auto" });
-        gsap.fromTo(
-          panel,
-          { autoAlpha: 0, clipPath: "inset(0 0 100% 0)" },
-          {
-            autoAlpha: 1,
-            clipPath: "inset(0 0 0% 0)",
-            duration: 0.8,
-            ease: "shiftReveal",
-          },
-        );
-        gsap.fromTo(
-          links,
-          {
-            autoAlpha: 1,
-            yPercent: 110,
-            rotationX: -72,
-            skewY: 3,
-            clipPath: "inset(0 0 100% 0)",
-            transformPerspective: 1100,
-            transformOrigin: "50% 100%",
-          },
-          {
-            autoAlpha: 1,
-            yPercent: 0,
-            rotationX: 0,
-            skewY: 0,
-            clipPath: "inset(0 0 0% 0)",
-            transformPerspective: 1100,
-            transformOrigin: "50% 100%",
-            duration: 1.2,
-            stagger: 0.1,
-            ease: "shiftTitle",
-            delay: 0.08,
-          },
-        );
-      } else {
-        gsap
-          .timeline({
-            onComplete: () => gsap.set(panel, { pointerEvents: "none" }),
-          })
-          .to(links, {
-            autoAlpha: 0,
-            yPercent: 110,
-            rotationX: -72,
-            skewY: 3,
-            clipPath: "inset(0 0 100% 0)",
-            transformPerspective: 1100,
-            transformOrigin: "50% 100%",
-            duration: 0.52,
-            ease: "shiftTitle",
-          })
-          .to(
-            panel,
-            {
-              autoAlpha: 0,
-              clipPath: "inset(0 0 100% 0)",
-              duration: 0.52,
-              ease: "shiftReveal",
-            },
-            "-=.12",
-          );
-      }
-    },
-    { dependencies: [open], scope: panelRef },
-  );
+	return (
+		<>
+			<nav
+				data-site-nav
+				className={`${styles["nav"]} ${pastHero ? styles["compact"] : ""} ${navHidden && !open ? styles["nav-hidden"] : ""} ${!homeHeroIntroReady ? styles["nav-intro-pending"] : ""}`}
+				aria-label={locale === "nb" ? "Hovednavigasjon" : "Main navigation"}
+			>
+				<AnimatedLink
+					href='/'
+					onClick={(event) => go(event, "/")}
+					data-intro-logo
+					animateText={false}
+					className={styles["identity"]}
+				>
+					<img
+						src='/kj-logo.svg'
+						alt='Kenneth Jørgensen'
+						width='156'
+						height='188'
+					/>
+				</AnimatedLink>
+				<div className={styles["top-links"]} aria-hidden={open}>
+					<AnimatedLink
+						data-intro-link
+						animateText={false}
+						href='/#work'
+						onClick={(event) => go(event, "/#work")}
+						className={activeSection === "work" ? styles["active"] : undefined}
+					>
+						{locale === "nb" ? "Prosjekter" : "Work"}
+					</AnimatedLink>
+					<AnimatedLink
+						data-intro-link
+						animateText={false}
+						href='/#about'
+						onClick={(event) => go(event, "/#about")}
+						className={activeSection === "about" ? styles["active"] : undefined}
+					>
+						{t.navAbout}
+					</AnimatedLink>
+					<AnimatedLink
+						data-intro-link
+						animateText={false}
+						href='/#expertise'
+						onClick={(event) => go(event, "/#expertise")}
+						className={
+							activeSection === "expertise" ? styles["active"] : undefined
+						}
+					>
+						{locale === "nb" ? "Ekspertise" : "Expertise"}
+					</AnimatedLink>
+				</div>
+				<div className={styles["actions"]}>
+					<button
+						data-intro-link
+						type='button'
+						className={styles["language"]}
+						onClick={toggleLocale}
+						aria-label={
+							t.languageSwitchLabel + (locale === "nb" ? " English" : " Norsk")
+						}
+					>
+						<span className={locale === "nb" ? styles["selected"] : undefined}>
+							NO
+						</span>{" "}
+						/{" "}
+						<span className={locale === "en" ? styles["selected"] : undefined}>
+							EN
+						</span>
+					</button>
+					<AnimatedLink
+						data-intro-link
+						href='mailto:hei@kennethjorgensen.no'
+						className={styles["contact-action"]}
+						animateText={false}
+					>
+						<span className={styles["contact-identity"]} aria-hidden='true'>
+							<img src='/images/haio.webp' alt='' width='284' height='284' />
+						</span>
+						<span className={styles["contact-label"]}>
+							{locale === "nb" ? "Ta kontakt" : "Get in touch"}
+						</span>
+						<span aria-hidden='true'>↗</span>
+					</AnimatedLink>
+					<button
+						data-intro-link
+						type='button'
+						ref={menuButtonRef}
+						className={styles["menu-toggle"]}
+						onClick={toggleMenu}
+						aria-expanded={open}
+						aria-controls='site-menu'
+						aria-label={open ? t.menuClose : t.menuOpen}
+					>
+						<i aria-hidden='true' />
+					</button>
+				</div>
+			</nav>
 
-  const go = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
-    event.preventDefault();
-    setOpen(false);
-    window.setTimeout(() => transitionTo(href), 180);
-  };
+			<div
+				ref={panelRef}
+				id='site-menu'
+				className={styles["menu-panel"]}
+				aria-hidden={!open}
+				role='dialog'
+				aria-modal='true'
+				aria-label={t.menuOpen}
+				onPointerDown={(event) => {
+					if (event.target === event.currentTarget) setOpen(false)
+				}}
+			>
+				<div className={styles["menu-inner"]}>
+					<div className={styles["menu-links"]}>
+						<AnimatedLink
+							animateText={false}
+							href='/#about'
+							onClick={(event) => go(event, "/#about")}
+							className={
+								activeSection === "about" ? styles["active"] : undefined
+							}
+						>
+							<span>00 /</span>
+							{locale === "nb" ? "Om" : "About"}
+						</AnimatedLink>
+						<AnimatedLink
+							animateText={false}
+							href='/#work'
+							onClick={(event) => go(event, "/#work")}
+							className={
+								activeSection === "work" ? styles["active"] : undefined
+							}
+						>
+							<span>01 /</span>
+							{locale === "nb" ? "Prosjekter" : "Work"}
+						</AnimatedLink>
+						<AnimatedLink
+							animateText={false}
+							href='/#expertise'
+							onClick={(event) => go(event, "/#expertise")}
+							className={
+								activeSection === "expertise" ? styles["active"] : undefined
+							}
+						>
+							<span>02 /</span>
+							{locale === "nb" ? "Ekspertise" : "Expertise"}
+						</AnimatedLink>
+						<AnimatedLink
+							animateText={false}
+							href='/#signal'
+							onClick={(event) => go(event, "/#signal")}
+							className={
+								activeSection === "signal" ? styles["active"] : undefined
+							}
+						>
+							<span>03 /</span>
+							{locale === "nb" ? "Levende signal" : "Live signal"}
+						</AnimatedLink>
+						<AnimatedLink
+							animateText={false}
+							href='/#contact'
+							onClick={(event) => go(event, "/#contact")}
+							className={
+								activeSection === "contact" ? styles["active"] : undefined
+							}
+						>
+							<span>04 /</span>
+							{t.navContact}
+						</AnimatedLink>
+					</div>
+				</div>
+			</div>
+		</>
+	)
+}
 
-  const toggleMenu = () => {
-    if (!open) previousFocusRef.current = document.activeElement as HTMLElement;
-    setOpen((value) => !value);
-  };
-
-  return (
-    <>
-      <nav
-        ref={navRef}
-        className={`${styles.nav} ${navHidden ? styles.navHidden : ""} ${!homeHeroIntroReady || !navIntroStarted ? styles["nav-intro-pending"] : ""}`}
-        aria-label={locale === "nb" ? "Hovednavigasjon" : "Main navigation"}
-      >
-        <AnimatedLink
-          href="/"
-          onClick={(event) => go(event, "/")}
-          className={styles.identity}
-        >
-          <img
-            src="/kj-logo.svg"
-            alt="Kenneth Jørgensen"
-            width="156"
-            height="188"
-          />
-        </AnimatedLink>
-        <div className={styles.topLinks}>
-          <AnimatedLink
-            href="/#work"
-            onClick={(event) => go(event, "/#work")}
-            className={activeSection === "work" ? styles.active : undefined}
-          >
-            {locale === "nb" ? "Prosjekter" : "Work"}
-          </AnimatedLink>
-          <AnimatedLink
-            href="/#about"
-            onClick={(event) => go(event, "/#about")}
-            className={activeSection === "about" ? styles.active : undefined}
-          >
-            {t.navAbout}
-          </AnimatedLink>
-          <AnimatedLink
-            href="/#contact"
-            onClick={(event) => go(event, "/#contact")}
-            className={activeSection === "contact" ? styles.active : undefined}
-          >
-            {t.navContact}
-          </AnimatedLink>
-        </div>
-        <AnimatedLink
-          href="mailto:hei@kennethjorgensen.no"
-          className={styles.contactAction}
-        >
-          <span className={styles.contactIdentity} aria-hidden="true">
-            <img
-              src="/images/haio.webp"
-              alt=""
-              width="284"
-              height="284"
-            />
-          </span>
-          <span>{locale === "nb" ? "Ta kontakt" : "Get in touch"}</span>
-        </AnimatedLink>
-        <div className={styles.navMeta} aria-hidden={!pastHero && !open}>
-          <div
-            className={styles.kpWrap}
-            onMouseEnter={() => setKpOpen(true)}
-            onMouseLeave={() => setKpOpen(false)}
-            onFocusCapture={() => setKpOpen(true)}
-            onBlurCapture={(event) =>
-              !event.currentTarget.contains(event.relatedTarget) &&
-              setKpOpen(false)
-            }
-          >
-            <button
-              type="button"
-              className={styles.kp}
-              onClick={() => setKpOpen((value) => !value)}
-              onKeyDown={(event) => event.key === "Escape" && setKpOpen(false)}
-              aria-expanded={kpOpen}
-              aria-describedby="kp-explainer"
-            >
-              <i style={{ background: getKpColor(kp) }} />
-              KP {kp.toFixed(1)}
-            </button>
-            <div
-              id="kp-explainer"
-              role="tooltip"
-              className={`${styles.kpPopover} ${kpOpen ? styles.kpPopoverOpen : ""}`}
-            >
-              <span>
-                {manualKp !== null
-                  ? locale === "nb"
-                    ? "Simulert verdi"
-                    : "Simulated reading"
-                  : locale === "nb"
-                    ? "Direkte avlesning"
-                    : "Live reading"}
-              </span>
-              <strong>KP {kp.toFixed(1)}</strong>
-              <p>{kpDescription}</p>
-              <small>
-                {locale === "nb"
-                  ? "Skydekke og mørke avgjør lokal synlighet."
-                  : "Cloud cover and darkness still determine local visibility."}
-              </small>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={toggleLocale}
-            aria-label={`${t.languageSwitchLabel}: ${locale === "nb" ? "English" : "Norsk"}`}
-            lang={locale === "nb" ? "en" : "nb"}
-          >
-            {locale === "nb" ? "EN" : "NO"}
-          </button>
-          <button
-            type="button"
-            onClick={toggleMenu}
-            aria-expanded={open}
-            aria-controls="site-menu"
-          >
-            {open ? t.menuClose : t.menuOpen}
-          </button>
-        </div>
-        <button
-          ref={menuButtonRef}
-          type="button"
-          className={styles.menuToggle}
-          onClick={toggleMenu}
-          aria-expanded={open}
-          aria-controls="site-menu"
-        >
-          {open ? t.menuClose : locale === "nb" ? "Meny" : "Menu"}
-        </button>
-      </nav>
-
-      <div
-        ref={panelRef}
-        id="site-menu"
-        className={styles.menuPanel}
-        aria-hidden={!open}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t.menuOpen}
-        onPointerDown={(event) => {
-          if (event.target === event.currentTarget) setOpen(false);
-        }}
-      >
-        <div className={styles.menuInner}>
-          <div className={styles.menuLinks}>
-            <AnimatedLink
-              href="/#about"
-              onClick={(event) => go(event, "/#about")}
-              className={activeSection === "about" ? styles.active : undefined}
-            >
-              <span>00 /</span>
-              {locale === "nb" ? "Om" : "About"}
-            </AnimatedLink>
-            <AnimatedLink
-              href="/#work"
-              onClick={(event) => go(event, "/#work")}
-              className={activeSection === "work" ? styles.active : undefined}
-            >
-              <span>01 /</span>
-              {locale === "nb" ? "Prosjekter" : "Work"}
-            </AnimatedLink>
-            <AnimatedLink
-              href="/#expertise"
-              onClick={(event) => go(event, "/#expertise")}
-              className={
-                activeSection === "expertise" ? styles.active : undefined
-              }
-            >
-              <span>02 /</span>
-              {locale === "nb" ? "Ekspertise" : "Expertise"}
-            </AnimatedLink>
-            <AnimatedLink
-              href="/#signal"
-              onClick={(event) => go(event, "/#signal")}
-              className={activeSection === "signal" ? styles.active : undefined}
-            >
-              <span>03 /</span>
-              {locale === "nb" ? "Levende signal" : "Live signal"}
-            </AnimatedLink>
-            <AnimatedLink
-              href="/#contact"
-              onClick={(event) => go(event, "/#contact")}
-              className={
-                activeSection === "contact" ? styles.active : undefined
-              }
-            >
-              <span>04 /</span>
-              {t.navContact}
-            </AnimatedLink>
-          </div>
-        </div>
-      </div>
-    </>
-  );
-};
-
-export default Nav;
+export default Nav

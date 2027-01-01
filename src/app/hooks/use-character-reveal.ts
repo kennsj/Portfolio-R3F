@@ -31,7 +31,7 @@ function getWordRevealTiming(length: number) {
 }
 
 export function useCharacterReveal(
-  ref: RefObject<HTMLElement>,
+  ref: RefObject<HTMLElement | null>,
   { immediate = false, enabled = true, delay = 0 }: CharacterRevealOptions = {},
 ) {
   useGSAP(
@@ -90,7 +90,8 @@ export function useCharacterReveal(
           {
             autoAlpha: 1,
             yPercent: 0,
-            clipPath: "inset(0 0 0% 0)",
+            clipPath: "inset(-12% -2% -12% -2%)",
+            clearProps: "clipPath,transform,opacity,visibility",
             duration: timing.duration,
             delay,
             immediateRender: immediate,
