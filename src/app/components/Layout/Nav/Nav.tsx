@@ -192,12 +192,14 @@ const Nav = ({ logo }: { logo?: React.ReactNode }) => {
 					animateText={false}
 					className={styles["identity"]}
 				>
-					{logo ?? <img
-						src='/kj-logo.svg'
-						alt='Kenneth Jørgensen'
-						width='156'
-						height='188'
-					/>}
+					{logo ?? (
+						<img
+							src='/kj-logo.svg'
+							alt='Kenneth Jørgensen'
+							width='156'
+							height='188'
+						/>
+					)}
 				</AnimatedLink>
 				<div className={styles["top-links"]} aria-hidden={open}>
 					<AnimatedLink

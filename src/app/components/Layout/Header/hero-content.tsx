@@ -19,7 +19,12 @@ const HeroContent = ({ locale, headingRef, splitRole }: HeroContentProps) => (
 		<div className={styles["name-lockup"]}>
 			<p id='hero-role' className={styles["role"]} data-hero-support>
 				{splitRole ? (
-					<><span>Designer</span> <span>&amp;</span> <span>{locale === "nb" ? "webutvikler" : "front-end developer"}</span></>
+					<>
+						<span>Designer</span> <span>&amp;</span>{" "}
+						<span>
+							{locale === "nb" ? "webutvikler" : "front-end developer"}
+						</span>
+					</>
 				) : locale === "nb" ? (
 					<>Designer &amp; webutvikler</>
 				) : (

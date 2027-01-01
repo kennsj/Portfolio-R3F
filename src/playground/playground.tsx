@@ -313,12 +313,25 @@ export function Playground() {
 			</section>
 			<section>
 				<Heading index='05' title='Hero choreography'>
-					<Options label='Hero variation' options={["A — Atmospheric", "B — Signal", "C — Hybrid"]} value={variation} onChange={setVariation} />
+					<Options
+						label='Hero variation'
+						options={["A — Atmospheric", "B — Signal", "C — Hybrid"]}
+						value={variation}
+						onChange={setVariation}
+					/>
 				</Heading>
-				<button className={styles["launch"]} onClick={() => setPreview(true)}>Open preview</button>
-				{preview && <Suspense fallback={<span role="status">Loading preview…</span>}>
-					<HeroStudy variation={variation} select={setVariation} close={() => setPreview(false)} />
-				</Suspense>}
+				<button className={styles["launch"]} onClick={() => setPreview(true)}>
+					Open preview
+				</button>
+				{preview && (
+					<Suspense fallback={<span role='status'>Loading preview…</span>}>
+						<HeroStudy
+							variation={variation}
+							select={setVariation}
+							close={() => setPreview(false)}
+						/>
+					</Suspense>
+				)}
 			</section>
 		</main>
 	)
