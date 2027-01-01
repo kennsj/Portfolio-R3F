@@ -66,7 +66,7 @@ export type Translations = {
 	seoSiteName: string
 }
 
-const translations: Record<AppLocale, Translations> = {
+export const translations: Record<AppLocale, Translations> = {
 	en: {
 		languageSwitchLabel: "Change language",
 		menuOpen: "Menu",
@@ -281,7 +281,7 @@ type I18nContextValue = {
 	renderText: (value: string) => ReactNode
 }
 
-const I18nContext = createContext<I18nContextValue | null>(null)
+export const I18nContext = createContext<I18nContextValue | null>(null)
 
 export function I18nProvider({ children }: { children: ReactNode }) {
 	const [locale, setLocale] = useState<AppLocale>(detectLocale)

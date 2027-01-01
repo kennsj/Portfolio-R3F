@@ -46,6 +46,8 @@
 	}
 
 	h1 {
+		position: relative;
+		isolation: isolate;
 		display: flex;
 		flex-direction: column;
 		margin: 0;

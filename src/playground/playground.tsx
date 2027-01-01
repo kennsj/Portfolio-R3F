@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react"
+import { lazy, Suspense, useState, type ReactNode } from "react"
 import { featuredProjects } from "../app/components/Layout/Project/project-data"
 import { defaults, useReducedMotion } from "./motion"
 import { Sky } from "./sky/sky"
@@ -7,6 +7,8 @@ import { LightLink } from "./light-link/light-link"
 import { HoverImage } from "./hover-image/hover-image"
 import { Entrances, entranceEffects } from "./entrances/entrances"
 import styles from "./playground.module.css"
+
+const HeroStudy = lazy(() => import("./hero-choreography/study"))
 
 const parameters = [
 	["duration", "Duration"],
@@ -125,6 +127,8 @@ function ImageView({
 }
 
 export function Playground() {
+	const [preview, setPreview] = useState(false)
+	const [variation, setVariation] = useState(2)
 	const [values, setValues] = useState(defaults)
 	const [slow, setSlow] = useState(false)
 	const reduced = useReducedMotion()
@@ -306,6 +310,15 @@ export function Playground() {
 						),
 					)}
 				</div>
+			</section>
+			<section>
+				<Heading index='05' title='Hero choreography'>
+					<Options label='Hero variation' options={["A — Atmospheric", "B — Signal", "C — Hybrid"]} value={variation} onChange={setVariation} />
+				</Heading>
+				<button className={styles["launch"]} onClick={() => setPreview(true)}>Open preview</button>
+				{preview && <Suspense fallback={<span role="status">Loading preview…</span>}>
+					<HeroStudy variation={variation} select={setVariation} close={() => setPreview(false)} />
+				</Suspense>}
 			</section>
 		</main>
 	)

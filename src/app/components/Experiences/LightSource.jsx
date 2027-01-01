@@ -15,6 +15,7 @@ import { Color } from "three";
 
 export default function LightSource() {
   const light = useRef();
+  const position = useRef([0, 0, 0]);
   const ambient = useRef();
   const cursorLight = useRef();
   const transitionLight = useRef();
@@ -71,21 +72,17 @@ export default function LightSource() {
     transitionLight.current.distance +=
       (4.5 + surgeProgress * 13.5 - transitionLight.current.distance) *
       surgeDamping;
-    easing.damp3(
-      cursorLight.current.position,
-      [
-        pointer.x * state.viewport.width * 0.5,
-        pointer.y * state.viewport.height * 0.5,
-        1.35,
-      ],
-      0.12,
-      delta,
-    );
+    const target = position.current;
+    target[0] = pointer.x * state.viewport.width * 0.5;
+    target[1] = pointer.y * state.viewport.height * 0.5;
+    target[2] = 1.35;
+    easing.damp3(cursorLight.current.position, target, 0.12, delta);
 
     if (isMobile) {
-      const targetX = (orientation.gamma / 90) * 3;
-      const targetY = ((orientation.beta - 45) / 90) * 2;
-      easing.damp3(light.current.position, [targetX, targetY, 3], 0.4, delta);
+      target[0] = (orientation.gamma / 90) * 3;
+      target[1] = ((orientation.beta - 45) / 90) * 2;
+      target[2] = 3;
+      easing.damp3(light.current.position, target, 0.4, delta);
     } else {
       const linkX = linkInteraction.x * 2 - 1;
       const linkY = linkInteraction.y * 2 - 1;
@@ -93,13 +90,12 @@ export default function LightSource() {
       const targetY = pointer.y * (1 - strength) + linkY * strength;
       const horizontalReach = state.viewport.width * (0.125 + strength * 0.19);
       const verticalReach = state.viewport.height * (0.125 + strength * 0.19);
+      target[0] = targetX * horizontalReach;
+      target[1] = targetY * verticalReach;
+      target[2] = 1 + strength * 1.6;
       easing.damp3(
         light.current.position,
-        [
-          targetX * horizontalReach,
-          targetY * verticalReach,
-          1 + strength * 1.6,
-        ],
+        target,
         0.3 - strength * 0.16,
         delta,
       );

@@ -1,3 +1,11 @@
+@font-face {
+	font-family: "Hanken Grotesk";
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("/fonts/hanken-grotesk-latin.woff2") format("woff2");
+}
+
 :root {
 	--max-width: 1440px;
 	--grid-unit: min(4.1666667vw, 60px);

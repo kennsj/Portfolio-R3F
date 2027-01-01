@@ -9,7 +9,7 @@ import { useI18n } from "../../../hooks/useI18n"
 import styles from "./Nav.module.scss"
 import AnimatedLink from "../../UI/AnimatedLink/AnimatedLink"
 
-const Nav = () => {
+const Nav = ({ logo }: { logo?: React.ReactNode }) => {
 	const { pathname } = useLocation()
 	const isHome = stripLocalePrefix(pathname) === "/"
 	const panelRef = useRef<HTMLDivElement>(null)
@@ -192,12 +192,12 @@ const Nav = () => {
 					animateText={false}
 					className={styles["identity"]}
 				>
-					<img
+					{logo ?? <img
 						src='/kj-logo.svg'
 						alt='Kenneth Jørgensen'
 						width='156'
 						height='188'
-					/>
+					/>}
 				</AnimatedLink>
 				<div className={styles["top-links"]} aria-hidden={open}>
 					<AnimatedLink

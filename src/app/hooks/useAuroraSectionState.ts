@@ -14,23 +14,20 @@ export function useAuroraSectionState(signalColor: string) {
     let activeSection: HTMLElement | null = null;
     let frame: number | null = null;
 
-    const findActiveSection = (activationLine: number) =>
-      sections.find((section) => {
+    const findActiveSection = (activationLine: number) => {
+      let closest: HTMLElement | null = null;
+      let distance = Infinity;
+      for (const section of sections) {
         const { top, bottom } = section.getBoundingClientRect();
-        return top <= activationLine && bottom > activationLine;
-      }) ??
-      sections.reduce<HTMLElement | null>((closest, section) => {
-        if (!closest) return section;
-
-        const closestDistance = Math.abs(
-          closest.getBoundingClientRect().top - activationLine,
-        );
-        const sectionDistance = Math.abs(
-          section.getBoundingClientRect().top - activationLine,
-        );
-
-        return sectionDistance < closestDistance ? section : closest;
-      }, null);
+        if (top <= activationLine && bottom > activationLine) return section;
+        const offset = Math.abs(top - activationLine);
+        if (offset < distance) {
+          closest = section;
+          distance = offset;
+        }
+      }
+      return closest;
+    };
 
     const updateAuroraState = () => {
       frame = null;

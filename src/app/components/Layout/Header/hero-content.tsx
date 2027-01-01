@@ -9,15 +9,18 @@ const featuredProject = {
 }
 
 type HeroContentProps = {
+	splitRole?: boolean
 	locale: AppLocale
 	headingRef: React.RefObject<HTMLHeadingElement | null>
 }
 
-const HeroContent = ({ locale, headingRef }: HeroContentProps) => (
+const HeroContent = ({ locale, headingRef, splitRole }: HeroContentProps) => (
 	<div className={styles["hero-main"]}>
 		<div className={styles["name-lockup"]}>
 			<p id='hero-role' className={styles["role"]} data-hero-support>
-				{locale === "nb" ? (
+				{splitRole ? (
+					<><span>Designer</span> <span>&amp;</span> <span>{locale === "nb" ? "webutvikler" : "front-end developer"}</span></>
+				) : locale === "nb" ? (
 					<>Designer &amp; webutvikler</>
 				) : (
 					<>Designer &amp; front-end developer</>

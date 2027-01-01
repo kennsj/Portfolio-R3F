@@ -339,3 +339,17 @@
 		gap: 0.5rem;
 	}
 }
+
+.playground button.launch {
+	border: 1px solid var(--tertiary-color-50);
+	padding: 0.4rem 1rem;
+	border-radius: 0.4rem;
+	color: var(--tertiary-color);
+	&:hover { background: var(--surface-raised); }
+}
+@media (max-width: 440px) {
+	.options[aria-label="Hero variation"] button {
+		font-size: 0.8rem;
+		padding-inline: 0.45rem;
+	}
+}

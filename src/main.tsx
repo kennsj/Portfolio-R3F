@@ -14,3 +14,5 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 		</QueryClientProvider>
 	</React.StrictMode>,
 )
+
+if (import.meta.env.DEV) void import("./performance/panel")

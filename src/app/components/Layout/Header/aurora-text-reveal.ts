@@ -1,3 +1,5 @@
+import { blur, noiseField, radialMask, surface } from "../../formation";
+import { diagnostics } from "../../../../performance/diagnostics";
 import gsap from "gsap";
 
 export const auroraTextRevealConfig = {
@@ -66,14 +68,13 @@ function formationGradient({ cx, cy, rx, ry, opacity }: Formation) {
 
 function addFormation(
   timeline: gsap.core.Timeline,
-  mask: SVGMaskElement | null,
-  gradient: string,
   index: number,
   count: number,
   line: number,
+  random: () => number,
 ) {
   // Jitter within broad regions so both lines always have light and dark areas.
-  const vary = () => (Math.random() * 2 - 1) * config.randomness;
+  const vary = () => (random() * 2 - 1) * config.randomness;
   // A golden-ratio step keeps neighbouring regions out of sequence.
   const phase = (index * 0.618 + line * 0.22) % 1;
   const start = 0.075 + phase ** 1.6 * 0.3 + vary() * 0.07;
@@ -89,33 +90,29 @@ function addFormation(
     ry: height * 0.4,
     opacity: 0,
   };
-  const region = mask
-    ? svgElement(mask, "ellipse", { ...formation, fill: `url(#${gradient})` })
-    : formation;
-  const properties = (values: Partial<Formation>) =>
-    mask ? { attr: values } : values;
-
   timeline.to(
-    region,
+    formation,
     {
-      ...properties({ rx: radius, ry: height, cy: center + vary() * 0.38 }),
+      rx: radius,
+      ry: height,
+      cy: center + vary() * 0.38,
       duration: growth,
     },
     start,
   );
   timeline.to(
-    region,
+    formation,
     {
-      ...properties({ opacity: intensity }),
+      opacity: intensity,
       duration: growth * 0.5,
     },
     start,
   );
   if (phase < 0.5) {
     timeline.to(
-      region,
+      formation,
       {
-        ...properties({ opacity: intensity - config.fluctuationStrength }),
+        opacity: intensity - config.fluctuationStrength,
         duration: growth * 0.18,
         yoyo: true,
         repeat: 1,
@@ -126,150 +123,135 @@ function addFormation(
   return formation;
 }
 
-function addLightTrails(
-  timeline: gsap.core.Timeline,
-  filter: SVGFilterElement,
-  em: number,
-) {
-  const length = em * config.trailLength;
-  svgElement(filter, "feGaussianBlur", {
-    in: "SourceGraphic",
-    stdDeviation: `${em * config.trailWidth} ${length * config.trailSoftness}`,
+// Keep the sharp ink in the DOM. Only the two diffuse layers need pixels.
+// Sampling in em keeps the optical radii constant across Retina densities.
+function createLight(heading: HTMLElement, lines: HTMLElement[], em: number) {
+  const unit = 40;
+  const scale = unit / em;
+  const rect = heading.getBoundingClientRect();
+  const width = Math.ceil(rect.width * scale * 1.16);
+  const height = Math.ceil(rect.height * scale * 1.95);
+  const output = surface(width, height);
+  const source = surface(width, height, true);
+  const { canvas } = output;
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.style.cssText =
+    "position:absolute;pointer-events:none;left:-8%;top:-65%;width:116%;height:195%;z-index:-1";
+  const boxes = lines.map((line, i) => {
+    const box = line.getBoundingClientRect();
+    const style = getComputedStyle(line);
+    const x = (box.left - rect.left + rect.width * 0.08) * scale;
+    const y = (box.top - rect.top + rect.height * 0.65) * scale;
+    const text = line.textContent!.toUpperCase();
+    source.font = style.fontWeight + " " + unit + "px " + style.fontFamily;
+    const metrics = source.measureText(text);
+    const ascent = metrics.fontBoundingBoxAscent ?? unit * 0.95;
+    const descent = metrics.fontBoundingBoxDescent ?? unit * 0.25;
+    const baseline = y + (box.height * scale + ascent - descent) / 2;
+    if (i === 0) source.fillText(text, x, baseline);
+    else {
+      source.lineWidth = parseFloat(style.webkitTextStrokeWidth) * scale;
+      source.strokeText(text, x, baseline);
+    }
+    return { x, y, w: box.width * scale, h: box.height * scale };
   });
-  svgElement(filter, "feOffset", { dy: -length, result: "rays" });
-
-  const bend = em * config.displacement;
-  const reach = length * config.trailVariation;
-  const scale = Math.max(bend, reach);
-  const distort = !window.matchMedia("(max-width: 760px)").matches && scale > 0;
-  if (distort) {
-    svgElement(filter, "feTurbulence", {
-      type: "fractalNoise",
-      baseFrequency: config.noiseScale
-        .map((frequency) => frequency / em)
-        .join(" "),
-      numOctaves: 1,
-      result: "noise",
-    });
-    // Independent channels curve the light sideways and vary its reach.
-    const x = bend / scale;
-    const y = reach / scale;
-    svgElement(filter, "feColorMatrix", {
-      values: `${x} 0 0 0 ${(1 - x) / 2}
-               0 ${y} 0 0 ${(1 - y) / 2}
-               0 0 1 0 0
-               0 0 0 0 1`,
-      result: "flow",
-    });
-    const displacement = svgElement(filter, "feDisplacementMap", {
-      in: "rays",
-      in2: "flow",
-      scale,
-      xChannelSelector: "R",
-      yChannelSelector: "G",
-      result: "bent",
-    });
-    const variation = svgElement(filter, "feComponentTransfer", {
-      in: "noise",
-      result: "density",
-    });
-    svgElement(variation, "feFuncA", {
-      type: "linear",
-      slope: config.trailContrast,
-      intercept: (1 - config.trailContrast) / 2,
-    });
-    svgElement(filter, "feComposite", {
-      in: "bent",
-      in2: "density",
-      operator: "in",
-    });
-    timeline.to(displacement, { attr: { scale: 0 }, duration: 0.46 }, 0.52);
+  const glyphs = source.getImageData(0, 0, width, height).data;
+  const frame = output.createImageData(width, height);
+  const alpha = new Uint8ClampedArray(width * height);
+  const temp = alpha.slice(),
+    rays = alpha.slice(),
+    mist = alpha.slice();
+  const distort = !matchMedia("(max-width: 760px)").matches;
+  const field = (seed: number) =>
+    !distort
+      ? null
+      : noiseField(
+          width,
+          height,
+          (config.noiseScale[0] * width) / unit,
+          (config.noiseScale[1] * height) / unit,
+          seed,
+        );
+  const flowX = field(1),
+    flowY = field(2),
+    density = field(3);
+  const tint = config.tintStrength;
+  const color = getComputedStyle(lines[0])
+    .color.match(/[\d.]+/g)!
+    .map(Number);
+  for (let i = 0; i < alpha.length; i++) {
+    frame.data[i * 4] = color[0] * (1 - tint);
+    frame.data[i * 4 + 1] = color[1] * (1 + tint);
+    frame.data[i * 4 + 2] = color[2] * (1 + tint * 0.5);
   }
+  const mask = radialMask(width, height, lightStops);
+  const length = Math.round(unit * config.trailLength);
+  const curve = new Uint8ClampedArray(256);
+  for (let i = 0; i < 256; i++)
+    curve[i] = 255 * (i / 255) ** config.lightFalloff;
+  const diffuse = (dest: Uint8ClampedArray, x: number, y: number) => {
+    for (let pass = 0; pass < 3; pass++) {
+      blur(pass ? dest : alpha, temp, width, height, Math.round(x), false);
+      blur(temp, dest, height, width, Math.round(y), true);
+    }
+  };
+  heading.append(canvas);
 
-  const rays = svgElement(filter, "feComponentTransfer", { result: "curtain" });
-  const opacity = svgElement(rays, "feFuncA", {
-    type: "linear",
-    slope: config.trailOpacity * (distort ? 1 : 0.5),
-  });
-  timeline.to(opacity, { attr: { slope: 0 }, duration: 0.42 }, 0.45);
+  return (
+    groups: Formation[][],
+    floor: number,
+    intensity: number,
+    trail: number,
+    bend: number,
+  ) => {
+    mask.alpha.fill(0);
+    for (let i = 0; i < groups.length; i++) {
+      const { x, y, w, h } = boxes[i];
+      for (const f of groups[i]) {
+        if (!f.opacity) continue;
+        mask.spot(x + f.cx * w, y + f.cy * h, f.rx * w, f.ry * h, f.opacity);
+      }
+    }
+    for (let i = 0; i < alpha.length; i++) {
+      alpha[i] =
+        glyphs[i * 4 + 3] * (floor + ((1 - floor) * mask.alpha[i]) / 255);
+    }
+    diffuse(mist, unit * config.horizontalBlur, unit * config.verticalBlur);
+    if (trail)
+      diffuse(rays, unit * config.trailWidth, length * config.trailSoftness);
+    for (let i = 0; i < alpha.length; i++) {
+      let a = mist[i];
+      if (trail) {
+        const j = !distort
+          ? i + width * length
+          : i +
+            Math.round(flowX[i] * bend * unit * config.displacement) +
+            width *
+              Math.round(
+                length * (1 + flowY[i] * bend * config.trailVariation),
+              );
+        const strength = !distort
+          ? 0.5
+          : Math.min(1, Math.max(0, 0.5 + density[i] * config.trailContrast));
+        if (j >= 0 && j < rays.length)
+          a += (1 - a / 255) * rays[j] * trail * strength;
+      }
+      frame.data[i * 4 + 3] = intensity * curve[Math.round(a)];
+    }
+    output.putImageData(frame, 0, 0);
+  };
 }
 
-function addDiffusion(
-  timeline: gsap.core.Timeline,
-  defs: SVGDefsElement,
-  id: string,
-  em: number,
+export function createAuroraTextReveal(
+  heading: HTMLHeadingElement,
+  options: { random?: () => number; manual?: boolean } = {},
 ) {
-  const filter = svgElement(defs, "filter", {
-    id,
-    x: "-8%",
-    y: "-65%",
-    width: "116%",
-    height: "195%",
-    "color-interpolation-filters": "sRGB",
-  });
-
-  // Two scales of light. Only the taller, fainter layer can bend.
-  svgElement(filter, "feGaussianBlur", {
-    in: "SourceGraphic",
-    stdDeviation: `${em * config.horizontalBlur} ${em * config.verticalBlur}`,
-    result: "mist",
-  });
-  addLightTrails(timeline, filter, em);
-  const light = svgElement(filter, "feMerge");
-  svgElement(light, "feMergeNode", { in: "curtain" });
-  svgElement(light, "feMergeNode", { in: "mist" });
-  const tint = svgElement(filter, "feComponentTransfer", { result: "light" });
-  svgElement(tint, "feFuncR", {
-    type: "linear",
-    slope: 1 - config.tintStrength,
-  });
-  svgElement(tint, "feFuncG", {
-    type: "linear",
-    slope: 1 + config.tintStrength,
-  });
-  svgElement(tint, "feFuncB", {
-    type: "linear",
-    slope: 1 + config.tintStrength * 0.5,
-  });
-  const alpha = svgElement(tint, "feFuncA", {
-    type: "gamma",
-    amplitude: config.lightIntensity,
-    exponent: config.lightFalloff,
-  });
-  timeline.to(alpha, { attr: { amplitude: 0 }, duration: 0.54 }, 0.46);
-
-  // Mask opacity drives local focus. Bright cores resolve while their edges
-  // are still diffuse. Identity at the end restores the original antialiasing.
-  const ink = svgElement(filter, "feComponentTransfer", {
-    in: "SourceGraphic",
-    result: "ink",
-  });
-  const focus = svgElement(ink, "feFuncA", {
-    type: "gamma",
-    amplitude: 0,
-    exponent: config.focusContrast,
-    offset: 0,
-  });
-  timeline.to(
-    focus,
-    { attr: { amplitude: 1 }, duration: 0.4 },
-    config.focusStart,
-  );
-  timeline.to(focus, { attr: { exponent: 1 }, duration: 0.46 }, 0.46);
-  const merge = svgElement(filter, "feMerge");
-  svgElement(merge, "feMergeNode", { in: "light" });
-  svgElement(merge, "feMergeNode", { in: "ink" });
-}
-
-export function createAuroraTextReveal(heading: HTMLHeadingElement) {
   const lines = Array.from(
     heading.querySelectorAll<HTMLSpanElement>(":scope > span"),
   );
   if (
     lines.length !== 2 ||
     !window.SVGMaskElement ||
-    !window.SVGFEGaussianBlurElement ||
     !CSS.supports("mask-image", "url(#mask)")
   )
     return;
@@ -288,10 +270,18 @@ export function createAuroraTextReveal(heading: HTMLHeadingElement) {
     "aria-hidden": "true",
     focusable: "false",
   });
+  let disposed = false;
+  let observer: IntersectionObserver | undefined;
   const cleanup = () => {
+    if (disposed) return;
+    disposed = true;
+    if (import.meta.env.DEV) diagnostics.heroEnd = performance.now();
+    heading.querySelector("canvas")?.remove();
+    heading.removeAttribute("data-forming");
     timeline.eventCallback("onUpdate", null);
-    heading.style.removeProperty("filter");
+    observer?.disconnect();
     lines.forEach((line) => {
+      line.style.removeProperty("opacity");
       line.style.removeProperty("mask-image");
       line.style.removeProperty("max-width");
     });
@@ -311,12 +301,26 @@ export function createAuroraTextReveal(heading: HTMLHeadingElement) {
         });
       }
     }
-    addDiffusion(
-      timeline,
-      defs,
-      id,
-      parseFloat(getComputedStyle(heading).fontSize),
-    );
+    const groups: Formation[][] = [];
+    const light = {
+      floor: 0,
+      focus: 0,
+      contrast: config.focusContrast,
+      intensity: config.lightIntensity,
+      trail: config.trailOpacity,
+      bend: 1,
+    };
+    timeline.to(light, { floor: 1, duration: 0.4 }, 0.56);
+    timeline.to(light, { focus: 1, duration: 0.4 }, config.focusStart);
+    timeline.to(light, { contrast: 1, duration: 0.46 }, 0.46);
+    timeline.to(light, { intensity: 0, duration: 0.54 }, 0.46);
+    timeline.to(light, { trail: 0, duration: 0.42 }, 0.45);
+    timeline.to(light, { bend: 0, duration: 0.46 }, 0.52);
+    heading.setAttribute("data-forming", "");
+    if (import.meta.env.DEV) {
+      diagnostics.heroStart = performance.now();
+      diagnostics.heroEnd = 0;
+    }
     lines.forEach((line, index) => {
       const maskId = `${id}-line-${index}`;
       const mask = useCssMask
@@ -328,8 +332,9 @@ export function createAuroraTextReveal(heading: HTMLHeadingElement) {
           });
       const count = Math.floor((config.origins + index) / 2);
       const formations = Array.from({ length: count }, (_, i) =>
-        addFormation(timeline, mask, gradientId, i, count, index),
+        addFormation(timeline, i, count, index, options.random ?? Math.random),
       );
+      groups.push(formations);
       // A common floor closes the remaining gaps without a hard mask edge.
       if (mask) {
         const fill = svgElement(mask, "rect", {
@@ -340,14 +345,26 @@ export function createAuroraTextReveal(heading: HTMLHeadingElement) {
           fill: "white",
           opacity: 0,
         });
-        timeline.to(fill, { attr: { opacity: 1 }, duration: 0.4 }, 0.56);
+        const spots = formations.map(({ cx }) =>
+          svgElement(mask, "ellipse", { cx, fill: "url(#" + gradientId + ")" }),
+        );
+        maskUpdates.push(() => {
+          fill.setAttribute("opacity", String(light.floor));
+          spots.forEach((spot, i) => {
+            const f = formations[i];
+            spot.setAttribute("cy", String(f.cy));
+            spot.setAttribute("rx", String(f.rx));
+            spot.setAttribute("ry", String(f.ry));
+            spot.setAttribute("opacity", String(f.opacity ** light.contrast));
+          });
+        });
         line.style.maskImage = `url(#${maskId})`;
       } else {
-        const fill = { opacity: 0 };
-        timeline.to(fill, { opacity: 1, duration: 0.4 }, 0.56);
         maskUpdates.push(() => {
-          const color = `rgba(255,255,255,${fill.opacity})`;
-          const layers = formations.map(formationGradient);
+          const color = `rgba(255,255,255,${light.floor})`;
+          const layers = formations.map((f) =>
+            formationGradient({ ...f, opacity: f.opacity ** light.contrast }),
+          );
           layers.push(`linear-gradient(${color},${color})`);
           line.style.maskImage = layers.join(",");
         });
@@ -355,13 +372,27 @@ export function createAuroraTextReveal(heading: HTMLHeadingElement) {
       // Include ink extending past the content box in the mask's coordinate space.
       line.style.maxWidth = "none";
     });
-    if (useCssMask) {
-      const paintMasks = () => maskUpdates.forEach((update) => update());
-      paintMasks();
-      timeline.eventCallback("onUpdate", paintMasks);
+    const paintLight = createLight(
+      heading,
+      lines,
+      parseFloat(getComputedStyle(heading).fontSize),
+    );
+    const paint = () => {
+      if (disposed) return;
+      if (light.focus > 0) maskUpdates.forEach((update) => update());
+      for (const line of lines) line.style.opacity = String(light.focus);
+      paintLight(groups, light.floor, light.intensity, light.trail, light.bend);
+    };
+    if (!options.manual && window.IntersectionObserver) {
+      observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) cleanup();
+      });
+      observer.observe(heading);
     }
-    heading.style.filter = `url(#${id})`;
-    timeline.call(cleanup, [], 1);
+    for (const line of lines) line.style.opacity = "0";
+    timeline.eventCallback("onUpdate", paint);
+    if (options.manual) timeline.pause();
+    else timeline.call(cleanup, [], 1);
     timeline.duration(config.duration);
     return { timeline, cleanup };
   } catch {

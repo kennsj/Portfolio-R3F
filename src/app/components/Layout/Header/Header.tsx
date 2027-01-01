@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { diagnostics } from "../../../../performance/diagnostics";
+import { useRef, useState, type CSSProperties } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -18,6 +19,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 type HeaderProps = {
   signalNavIntroAfterHero?: boolean;
+  externalMotion?: boolean;
 };
 
 type HeroStyle = CSSProperties & {
@@ -25,9 +27,8 @@ type HeroStyle = CSSProperties & {
   "--aurora-stroke-glow": string;
 };
 
-const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
-  const { homeHeroSceneReady, homeHeroIntroReady, markHomeHeroIntroComplete } =
-    useHeroIntro();
+const Header = ({ signalNavIntroAfterHero = false, externalMotion = false }: HeaderProps) => {
+  const { homeHeroIntroReady, markHomeHeroIntroComplete } = useHeroIntro();
   const { locale } = useI18n();
   const { data } = useKpIndex();
   const { manualKp } = useManualKp();
@@ -42,42 +43,15 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
     "--aurora-stroke-opacity": 0.2 + normalizedKp * 0.35,
     "--aurora-stroke-glow": `${0.5 + normalizedKp * 1.6}px`,
   };
-  const [localTime, setLocalTime] = useState("--:--:--");
   const [heroIntroStarted, setHeroIntroStarted] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const metadataRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const clock = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Europe/Oslo",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      timeZoneName: "short",
-    });
-    const updateLocalTime = () => {
-      const parts = clock.formatToParts(new Date());
-      const time = parts
-        .filter(({ type }) => type !== "timeZoneName")
-        .map(({ value }) => value)
-        .join("")
-        .trim();
-      const zone = parts.find(({ type }) => type === "timeZoneName")?.value;
-      setLocalTime(
-        `${time} ${zone === "GMT+2" || zone === "CEST" ? "CEST" : "CET"}`,
-      );
-    };
-    updateLocalTime();
-    const timer = window.setInterval(updateLocalTime, 1_000);
-
-    return () => window.clearInterval(timer);
-  }, []);
-
   useGSAP(
     () => {
       const header = headerRef.current;
-      if (!header || !signalNavIntroAfterHero || !homeHeroSceneReady) return;
+      if (!header || !signalNavIntroAfterHero) return;
 
       if (homeHeroIntroReady) {
         gsap.set(header, { autoAlpha: 1, visibility: "visible" });
@@ -117,13 +91,10 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
       };
       motionPreference.addEventListener("change", finishIntro);
 
-      document.fonts.ready.then(() => {
+      // The mask is relative to each line. A slow font must never hide the page.
+      const startIntro = () => {
         if (cancelled || !header.isConnected) return;
 
-        const canvas = document.querySelector<HTMLElement>("#canvas");
-        const curtain = document.querySelector<HTMLElement>(
-          ".home-intro-curtain",
-        );
         const supporting = header.querySelectorAll<HTMLElement>(
           "[data-hero-support]",
         );
@@ -144,6 +115,9 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
 
           metadataTimeline?.kill();
           const railRect = metadata.getBoundingClientRect();
+          const itemRects = metadataItems.map((item) =>
+            item.getBoundingClientRect(),
+          );
           const lineDuration = 0.77;
           metadataTimeline = gsap.timeline();
           metadataTimeline.fromTo(
@@ -157,8 +131,8 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
             },
           );
 
-          metadataItems.forEach((item) => {
-            const itemRect = item.getBoundingClientRect();
+          metadataItems.forEach((item, index) => {
+            const itemRect = itemRects[index];
             const itemCenter = itemRect.left + itemRect.width / 2;
             const itemProgress = gsap.utils.clamp(
               0,
@@ -200,37 +174,6 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
           gsap.set(supporting, { autoAlpha: 0, filter: "blur(4px)" });
         }
 
-        if (canvas) {
-          timeline.fromTo(
-            canvas,
-            {
-              autoAlpha: 0,
-              filter: reducedMotion ? "brightness(1)" : "brightness(0.12)",
-              scale: reducedMotion ? 1 : 1.03,
-            },
-            {
-              autoAlpha: 1,
-              filter: "brightness(1)",
-              scale: 1,
-              duration: reducedMotion ? 0 : 1.4,
-              ease: "power3.out",
-            },
-            0,
-          );
-        }
-
-        if (curtain) {
-          timeline.to(
-            curtain,
-            {
-              autoAlpha: 0,
-              duration: reducedMotion ? 0 : 1.1,
-              ease: "power2.out",
-            },
-            reducedMotion ? 0 : 0.15,
-          );
-        }
-
         timeline.set(
           header,
           { autoAlpha: 1, visibility: "visible" },
@@ -247,7 +190,10 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
           : supportingStart + 0.7 + Math.max(0, supporting.length - 1) * 0.06;
 
         if (!reducedMotion) {
-          const reveal = heading && createAuroraTextReveal(heading);
+          const reveal =
+            heading && (!import.meta.env.DEV || !diagnostics.disabled.h1)
+              ? createAuroraTextReveal(heading)
+              : undefined;
           if (reveal) {
             cleanupReveal = reveal.cleanup;
             timeline.add(reveal.timeline, 0);
@@ -318,9 +264,25 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
           [],
           reducedMotion ? supportingEnd : supportingStart,
         );
-      });
+      };
+
+      // Let the preloaded face settle for the first paint, with a hard bound.
+      let started = false;
+      const startOnce = () => {
+        if (started || cancelled) return;
+        started = true;
+        window.clearTimeout(timeout);
+        // Anchor the timeline to a fresh tick, not the tick before React mounted.
+        gsap.ticker.add(startIntro, true);
+      };
+      const timeout = window.setTimeout(startOnce, 120);
+      document.fonts
+        .load('700 1em "Hanken Grotesk"', "Kenneth Jørgensen")
+        .then(startOnce, startOnce);
 
       return () => {
+        window.clearTimeout(timeout);
+        gsap.ticker.remove(startIntro);
         cancelled = true;
         motionPreference.removeEventListener("change", finishIntro);
         timeline?.kill();
@@ -334,11 +296,7 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
     {
       scope: headerRef,
       revertOnUpdate: true,
-      dependencies: [
-        signalNavIntroAfterHero,
-        homeHeroSceneReady,
-        homeHeroIntroReady,
-      ],
+      dependencies: [signalNavIntroAfterHero, homeHeroIntroReady],
     },
   );
 
@@ -347,6 +305,7 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
       const header = headerRef.current;
       const heading = headingRef.current;
       if (
+        externalMotion ||
         !header ||
         !heading ||
         window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -384,10 +343,9 @@ const Header = ({ signalNavIntroAfterHero = false }: HeaderProps) => {
           : heroStyle
       }
     >
-      <HeroContent locale={locale} headingRef={headingRef} />
+      <HeroContent splitRole={externalMotion} locale={locale} headingRef={headingRef} />
       <HeroMetadata
         locale={locale}
-        localTime={localTime}
         kp={kp}
         kpLabel={kpLabel}
         kpDescription={kpDescription}

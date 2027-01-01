@@ -25,7 +25,7 @@ import {
 import { buildSeoJsonLd } from "./utils/seoJsonLd"
 import "./utils/motion"
 import { localizePath, stripLocalePrefix } from "./utils/locale-path"
-const Nav = lazy(() => import("./components/Layout/Nav/Nav"))
+import Nav from "./components/Layout/Nav/Nav"
 const Cursor = lazy(() => import("./components/UI/Cursor/Cursor"))
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother)
@@ -219,9 +219,7 @@ export default function RootLayout() {
 					<a className='skip-link' href='#main-content'>
 						{locale === "nb" ? "Hopp til innhold" : "Skip to content"}
 					</a>
-					<Suspense fallback={null}>
-						<Nav />
-					</Suspense>
+					<Nav />
 
 					<div id='smooth-wrapper'>
 						<div id='smooth-content'>

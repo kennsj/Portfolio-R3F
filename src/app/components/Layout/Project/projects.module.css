@@ -275,13 +275,11 @@
 	position: absolute;
 	inset: 0;
 	overflow: hidden;
-	will-change: transform;
 }
 
 .preview-media {
 	position: absolute;
 	inset: 0;
-	will-change: transform;
 }
 
 .hover-preview img {

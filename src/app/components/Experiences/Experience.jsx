@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { Plane, useTexture } from "@react-three/drei"
-import { useFrame, useThree } from "@react-three/fiber"
+import { Plane } from "@react-three/drei"
+import { useFrame, useThree, useLoader } from "@react-three/fiber"
 import * as THREE from "three"
 import Effects from "./Effects"
 import { linkInteraction } from "./linkInteractionStore"
@@ -10,24 +10,11 @@ import { workTransition } from "./workTransitionStore"
 
 const REF_ASPECT = 16 / 9
 
-function SceneReadySignal({ onReady }) {
-	const hasRendered = useRef(false)
-	const { gl } = useThree()
-
-	useFrame((state) => {
-		if (!hasRendered.current && gl && state.scene.children.length > 0) {
-			hasRendered.current = true
-			onReady()
-		}
-	})
-
-	return null
-}
-
-function Experience({ onReady }) {
+function Experience() {
 	const viewport = useThree((state) => state.viewport)
-	const displacementMap = useTexture("/textures/displacement2.png")
-	const normalMap = useTexture("/textures/normal.png")
+	const [displacementMap, normalMap] = useLoader(THREE.TextureLoader, [
+		"/textures/displacement2.png", "/textures/normal.png",
+	])
 	const surfaceRef = useRef()
 	const materialRef = useRef()
 	const interactionStrength = useRef(0)
@@ -36,7 +23,10 @@ function Experience({ onReady }) {
 	useEffect(() => {
 		const aspect = viewport.width / viewport.height
 		;[displacementMap, normalMap].forEach((texture) => {
-			texture.wrapS = texture.wrapT = THREE.RepeatWrapping
+			if (texture.wrapS !== THREE.RepeatWrapping) {
+				texture.wrapS = texture.wrapT = THREE.RepeatWrapping
+				texture.needsUpdate = true
+			}
 			if (aspect < REF_ASPECT) {
 				const uScale = aspect / REF_ASPECT
 				texture.repeat.set(uScale, 1)
@@ -45,7 +35,6 @@ function Experience({ onReady }) {
 				texture.repeat.set(1, 1)
 				texture.offset.set(0, 0)
 			}
-			texture.needsUpdate = true
 		})
 	}, [viewport.width, viewport.height, displacementMap, normalMap])
 
@@ -90,7 +79,6 @@ function Experience({ onReady }) {
 
 	return (
 		<mesh ref={surfaceRef}>
-			<SceneReadySignal onReady={onReady} />
 			<Effects />
 			<Plane
 				scale={[viewport.width * 1.12, viewport.height * 1.12, 1]}
