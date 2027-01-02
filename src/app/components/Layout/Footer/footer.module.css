@@ -5,14 +5,6 @@
 		position: absolute;
 		inset: 0;
 		z-index: -1;
-		pointer-events: none;
-		background: radial-gradient(
-			ellipse 68% 92% at 0% 14%,
-			transparent,
-			var(--color-black-90) 80%,
-			var(--color-black)
-		);
-		mask-image: linear-gradient(transparent, black 15%);
 	}
 }
 
