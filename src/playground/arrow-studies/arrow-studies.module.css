@@ -1,0 +1,49 @@
+.study {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: center;
+	gap: 1rem;
+	padding-block: 1.5rem;
+	color: var(--tertiary-color);
+
+	& + .study {
+		border-top: 1px solid var(--rule-color);
+	}
+
+	h3 {
+		grid-column: 1/-1;
+		color: var(--text-muted);
+		font: inherit;
+	}
+
+	a {
+		justify-self: start;
+		margin: 0;
+		font-family: var(--font-family-syne);
+	}
+
+	svg {
+		overflow: visible;
+		flex: none;
+	}
+
+	button {
+		width: clamp(5rem, 12vw, 10rem);
+		padding: 1rem;
+		svg {
+			width: 100%;
+			height: auto;
+			color: var(--tertiary-color);
+		}
+	}
+}
+
+@media (max-width: 760px) {
+	.study {
+		grid-template-columns: 1fr;
+		button {
+			justify-self: center;
+			width: 8rem;
+		}
+	}
+}

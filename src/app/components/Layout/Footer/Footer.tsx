@@ -1,4 +1,4 @@
-import KMark from "../../UI/k-mark/k-mark"
+import KMark, { CyclingKMark } from "../../UI/k-mark/k-mark"
 import { useEffect, useRef, type MouseEvent } from "react"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import ScrollSmoother from "gsap/ScrollSmoother"
@@ -15,6 +15,11 @@ const Footer = () => {
 	const { locale, setLocale, t } = useI18n()
 
 	const footer = useRef<HTMLElement>(null)
+	const arrow = useRef<gsap.core.Timeline | null>(null)
+
+	function cycleArrow() {
+		if (!arrow.current?.isActive()) arrow.current?.restart()
+	}
 
 	useEffect(() => {
 		const root = footer.current
@@ -23,6 +28,19 @@ const Footer = () => {
 		media.add(
 			"(prefers-reduced-motion: no-preference)",
 			() => {
+				const horizontal = root.querySelector("[data-horizontal]")
+				const vertical = root.querySelector("[data-vertical]")
+				if (horizontal && vertical) {
+					arrow.current = gsap
+						.timeline({ paused: true })
+						.to(horizontal, { x: 112, duration: 0.18, ease: "power2.in" }, 0)
+						.set(horizontal, { x: -112 }, 0.18)
+						.to(horizontal, { x: 0, duration: 0.28, ease: "power3.out" }, 0.18)
+						.to(vertical, { y: -134, duration: 0.18, ease: "power2.in" }, 0.05)
+						.set(vertical, { y: 134 }, 0.23)
+						.to(vertical, { y: 0, duration: 0.28, ease: "power3.out" }, 0.23)
+						.duration(0.95)
+				}
 				const sky = ScrollTrigger.create({
 					trigger: root,
 					start: "top bottom",
@@ -46,7 +64,13 @@ const Footer = () => {
 						},
 					})
 				}
-				return () => setFooterProgress(0)
+				return () => {
+					arrow.current = null
+					if (horizontal && vertical) {
+						gsap.set([horizontal, vertical], { clearProps: "transform" })
+					}
+					setFooterProgress(0)
+				}
 			},
 			root,
 		)
@@ -111,8 +135,14 @@ const Footer = () => {
 					<AnimatedLink
 						className={styles["email"]}
 						href='mailto:hei@kennethjorgensen.no'
+						onPointerEnter={(event) => {
+							if (event.pointerType !== "touch") cycleArrow()
+						}}
+						onFocus={(event) => {
+							if (event.currentTarget.matches(":focus-visible")) cycleArrow()
+						}}
 					>
-						hei@kennethjorgensen.no <KMark navigation direction='up-right' />
+						hei@kennethjorgensen.no <CyclingKMark />
 					</AnimatedLink>
 				</div>
 

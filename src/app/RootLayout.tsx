@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react"
+import { restoringProject } from "./hooks/project-transition"
 import Footer from "./components/Layout/Footer/Footer"
 import SupportUkraine from "./components/UI/SupportUkraine/SupportUkraine"
 import { Outlet, useLocation } from "@tanstack/react-router"
@@ -187,7 +188,7 @@ export default function RootLayout() {
 		const prev = prevPathRef.current
 		prevPathRef.current = pathname
 
-		if (logicalPathname !== "/") return
+		if (restoringProject(pathname) || logicalPathname !== "/") return
 
 		const raw = (locationHash || "").replace(/^#/, "")
 		const isLocaleOnlyChange =

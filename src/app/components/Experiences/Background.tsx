@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import gsap from "gsap";
 import { diagnostics } from "../../../performance/diagnostics";
+import { workTransition } from "./workTransitionStore";
 import Experience from "./Experience";
 import LightSource from "./LightSource";
 import { setScrollSpeedMultiplier } from "./lightStore";
@@ -95,7 +96,9 @@ const Background = () => {
 			const elapsed = Math.max(currentTime - previousTime, 16);
 			const velocity = Math.abs(window.scrollY - previousScrollY) / elapsed;
 
-			setScrollSpeedMultiplier(1 + Math.min(0.8, velocity * 0.22));
+			setScrollSpeedMultiplier(
+				workTransition.travel.active ? 1 : 1 + Math.min(0.8, velocity * 0.22),
+			);
 			previousScrollY = window.scrollY;
 			previousTime = currentTime;
 

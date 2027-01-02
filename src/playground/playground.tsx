@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type ReactNode } from "react"
+import { lazy, Suspense, useMemo, useState, type ReactNode } from "react"
 import {
 	featuredProjects,
 	orderedProjectData,
@@ -11,7 +11,9 @@ import { Caption } from "./caption/caption"
 import { LightLink } from "./light-link/light-link"
 import { HoverImage } from "./hover-image/hover-image"
 import { Entrances, entranceEffects } from "./entrances/entrances"
+import { PageTransitions, variants } from "./page-transitions/page-transitions"
 import styles from "./playground.module.css"
+import { ArrowStudies } from "./arrow-studies/arrow-studies"
 
 const HeroStudy = lazy(() => import("./hero-choreography/study"))
 
@@ -146,10 +148,14 @@ function ImageView({
 export function Playground() {
 	const [preview, setPreview] = useState(false)
 	const [variation, setVariation] = useState(2)
+	const [transition, setTransition] = useState(0)
 	const [values, setValues] = useState(defaults)
 	const [slow, setSlow] = useState(false)
 	const reduced = useReducedMotion()
-	const settings = { ...values, slow, reduced }
+	const settings = useMemo(
+		() => ({ ...values, slow, reduced }),
+		[values, slow, reduced],
+	)
 	const [language, setLanguage] = useState(0)
 	const prefix = language ? "" : "/en"
 	const [entranceImage, setEntranceImage] = useState(0)
@@ -418,6 +424,29 @@ export function Playground() {
 						/>
 					</Suspense>
 				)}
+			</section>
+			<section>
+				<Heading index='07' title='Page transitions'>
+					<label className={styles["image-view"]}>
+						Variant
+						<select
+							aria-label='Transition variant'
+							value={transition}
+							onChange={(event) => setTransition(Number(event.target.value))}
+						>
+							{variants.map((name, index) => (
+								<option key={name} value={index}>
+									{name}
+								</option>
+							))}
+						</select>
+					</label>
+				</Heading>
+				<PageTransitions variant={transition} settings={settings} />
+			</section>
+			<section id='arrowheads'>
+				<Heading index='08' title='Footer arrowheads' />
+				<ArrowStudies email={email} slow={slow} reduced={reduced} />
 			</section>
 		</main>
 	)

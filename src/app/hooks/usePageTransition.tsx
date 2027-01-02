@@ -1,4 +1,5 @@
 import { useNavigate, useLocation } from "@tanstack/react-router";
+import { experiment, cancelProjectTransition } from "./project-transition";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ScrollSmoother from "gsap/ScrollSmoother";
@@ -58,6 +59,26 @@ export function usePageTransition() {
     const targetPath = normalizePath(localizedTarget);
     const currentPath = normalizePath(pathname);
     const logicalTargetPath = normalizePath(stripLocalePrefix(targetPath));
+
+    if (experiment) {
+      cancelProjectTransition();
+      if (
+        targetPath !== currentPath &&
+        ((stripLocalePrefix(currentPath) === "/" &&
+          logicalTargetPath.startsWith("/project/")) ||
+          (logicalTargetPath === "/" &&
+            (!hash || hash === "work") &&
+            stripLocalePrefix(currentPath).startsWith("/project/")))
+      ) {
+        void navigate({
+          to: targetPath,
+          search: {},
+          hash,
+          hashScrollIntoView: false,
+        });
+        return;
+      }
+    }
 
     // Same route: never fade main out (that left opacity at 0 when pathname did not change).
     if (targetPath === currentPath) {
@@ -128,8 +149,10 @@ export function usePageTransition() {
     const kpWaveSpeed = getKpWaveSpeedMultiplier(kp);
     const transitionSpeed = Math.min(9, 10 / kpWaveSpeed);
 
-    setAuroraSpeedMultiplier(transitionSpeed);
-    setTransitionLightSurge(2.6);
+    if (!experiment) {
+      setAuroraSpeedMultiplier(transitionSpeed);
+      setTransitionLightSurge(2.6);
+    }
 
     gsap.to(content, {
       opacity: 0,

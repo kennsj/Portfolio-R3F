@@ -1,6 +1,7 @@
 import type { AppLocale } from "../../../hooks/useI18n"
 
 export type FeaturedProject = {
+	slug: string
 	name: string
 	imageBase: string
 	width: number
@@ -11,6 +12,7 @@ export type FeaturedProject = {
 export const featuredProjects: readonly FeaturedProject[] = [
 	{
 		name: "Arnøy Brygge",
+		slug: "arnoy-brygge",
 		imageBase: "/images/work/arnoy-brygge",
 		width: 3840,
 		height: 1960,
@@ -21,6 +23,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
 	},
 	{
 		name: "Nord&Ne",
+		slug: "nordogne",
 		imageBase: "/images/work/nordogne",
 		width: 3837,
 		height: 1952,
@@ -31,16 +34,11 @@ export const featuredProjects: readonly FeaturedProject[] = [
 	},
 ]
 
-export type ProjectSummary = {
-	name: string
+export type ProjectSummary = FeaturedProject & {
 	work: Record<AppLocale, string>
-	description: Record<AppLocale, string>
-	video: string
-	width: number
-	height: number
-	slug: string
-	color: string
 	comingSoon?: boolean
+	description?: Record<AppLocale, string>
+	color?: string
 }
 
 const projects = [
@@ -51,7 +49,8 @@ const projects = [
 			nb: "Digitalt konsept og frontend for et arkitektonisk øyretreat.",
 			en: "Digital concept and front-end for an architectural island retreat.",
 		},
-		video: "/images/work/manshausen-preview.png",
+		imageBase: "/images/work/manshausen-preview",
+		alt: { nb: "Forhåndsvisning av Manshausen", en: "Manshausen preview" },
 		width: 1448,
 		height: 1086,
 		slug: "manshausen",
@@ -64,7 +63,8 @@ const projects = [
 			nb: "Visuell retning og digital opplevelse utviklet fra konsept til kode.",
 			en: "Visual direction and a digital experience developed from concept to code.",
 		},
-		video: "/images/work/tørrfesken-preview.png",
+		imageBase: "/images/work/torrfesken-preview",
+		alt: { nb: "Forhåndsvisning av Tørrfesken", en: "Tørrfesken preview" },
 		width: 1536,
 		height: 1024,
 		slug: "torrfesken",
@@ -78,7 +78,8 @@ const projects = [
 			nb: "Frontendimplementasjon med fokus på typografi, rytme og responsivitet.",
 			en: "Front-end implementation focused on type, rhythm, and responsiveness.",
 		},
-		video: "/images/work/verchia-preview.png",
+		imageBase: "/images/work/verchia-preview",
+		alt: { nb: "Forhåndsvisning av Verchia", en: "Verchia preview" },
 		width: 1448,
 		height: 1086,
 		slug: "verchia",
@@ -87,6 +88,11 @@ const projects = [
 ] satisfies readonly ProjectSummary[]
 
 export const orderedProjectData: readonly ProjectSummary[] = [
+	...featuredProjects.map((project) => ({
+		...project,
+		comingSoon: true,
+		work: { nb: "Visuell retning / Kode", en: "Visual direction / Code" },
+	})),
 	projects[1],
 	projects[0],
 	projects[2],

@@ -81,11 +81,7 @@ export function FormationImage({ project, index, alt }: Props) {
 			<img
 				src={`${project.imageBase}-1920.webp`}
 				srcSet={`${project.imageBase}-960.webp 960w, ${project.imageBase}-1920.webp 1920w`}
-				sizes={
-					index === 0
-						? "(max-width: 768px) 128vw, min(92vw, 1328px)"
-						: "(max-width: 768px) 128vw, min(46vw, 664px)"
-				}
+				sizes="(max-width: 768px) 100vw, min(62vw, 960px)"
 				width={project.width}
 				height={project.height}
 				loading="lazy"

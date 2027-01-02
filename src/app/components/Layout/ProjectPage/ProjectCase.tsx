@@ -1,3 +1,4 @@
+import { projectArrival } from "../../../hooks/project-transition"
 import KMark from "../../UI/k-mark/k-mark"
 import { useLayoutEffect, useRef } from "react"
 import { useGSAP } from "@gsap/react"
@@ -128,6 +129,7 @@ export default function ProjectCase({ slug }: { slug: keyof typeof projects }) {
 	const continuityArrival = useRef(
 		document.documentElement.dataset.projectContinuityArrival === "true",
 	).current
+	const sharedHeading = useRef(projectArrival()).current
 	const copy = (value: Copy) => value[locale]
 
 	useLayoutEffect(() => {
@@ -247,7 +249,7 @@ export default function ProjectCase({ slug }: { slug: keyof typeof projects }) {
 					<HeadingAnimation
 						level={1}
 						immediate={!continuityArrival}
-						enabled={!continuityArrival}
+						enabled={!continuityArrival && !sharedHeading}
 					>
 						{project.title}
 					</HeadingAnimation>

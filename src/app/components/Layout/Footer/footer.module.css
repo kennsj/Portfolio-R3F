@@ -39,7 +39,6 @@
 	color: var(--tertiary-color);
 	font-size: clamp(1rem, 3.45vw, 3.5rem);
 	line-height: 1.25;
-	/* border-bottom: 1px solid var(--tertiary-color-50); */
 
 	svg {
 		width: 1.5rem;
