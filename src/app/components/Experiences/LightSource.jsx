@@ -8,6 +8,7 @@ import {
   targetAmbientIntensity as sceneAmbientIntensity,
   targetDirectionalIntensity as sceneDirectionalIntensity,
   targetLightColor,
+  footerProgress,
   targetTransitionLightSurge,
 } from "./lightStore";
 import { linkInteraction } from "./linkInteractionStore";
@@ -49,7 +50,10 @@ export default function LightSource() {
       (targetTransitionLightSurge - transitionSurge.current) * surgeDamping;
     const surge = transitionSurge.current;
     const targetDirectionalIntensity =
-      sceneDirectionalIntensity * surge * (1 - strength * 0.985);
+      sceneDirectionalIntensity *
+      (1 + footerProgress) *
+      surge *
+      (1 - strength * 0.985);
     light.current.intensity +=
       (targetDirectionalIntensity - light.current.intensity) *
       interactionDamping;
@@ -78,11 +82,11 @@ export default function LightSource() {
     target[2] = 1.35;
     easing.damp3(cursorLight.current.position, target, 0.12, delta);
 
+    const focus = footerProgress * (1 - strength);
     if (isMobile) {
       target[0] = (orientation.gamma / 90) * 3;
       target[1] = ((orientation.beta - 45) / 90) * 2;
       target[2] = 3;
-      easing.damp3(light.current.position, target, 0.4, delta);
     } else {
       const linkX = linkInteraction.x * 2 - 1;
       const linkY = linkInteraction.y * 2 - 1;
@@ -93,13 +97,15 @@ export default function LightSource() {
       target[0] = targetX * horizontalReach;
       target[1] = targetY * verticalReach;
       target[2] = 1 + strength * 1.6;
-      easing.damp3(
-        light.current.position,
-        target,
-        0.3 - strength * 0.16,
-        delta,
-      );
     }
+    target[0] += (-state.viewport.width * 0.22 - target[0]) * focus;
+    target[1] += (state.viewport.height * 0.18 - target[1]) * focus;
+    easing.damp3(
+      light.current.position,
+      target,
+      isMobile ? 0.4 : 0.3 - strength * 0.16,
+      delta,
+    );
   });
 
   return (

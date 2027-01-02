@@ -1,5 +1,10 @@
 import { lazy, Suspense, useState, type ReactNode } from "react"
-import { featuredProjects } from "../app/components/Layout/Project/project-data"
+import {
+	featuredProjects,
+	orderedProjectData,
+} from "../app/components/Layout/Project/project-data"
+import { HoverLink } from "./hover-link/hover-link"
+import { FormationLink, formations } from "./formation-link/formation-link"
 import { defaults, useReducedMotion } from "./motion"
 import { Sky } from "./sky/sky"
 import { Caption } from "./caption/caption"
@@ -17,6 +22,19 @@ const parameters = [
 	["displacement", "Displacement"],
 	["noise", "Noise"],
 	["spread", "Formation spread"],
+] as const
+
+const studies = [
+	["diffusion", "Aurora diffusion"],
+	["signal", "Travelling signal"],
+	["local", "Localised illumination"],
+] as const
+const project = orderedProjectData.find((item) => !item.comingSoon)
+const email = "hei@kennethjorgensen.no"
+const formationLinks = [
+	["work", "Prosjekter"],
+	["about", "Om meg"],
+	["contact", "Kontakt"],
 ] as const
 
 const links = [
@@ -39,8 +57,7 @@ const hovers = [
 
 const navigation = [
 	["work", "Work", "Prosjekter"],
-	["about", "About", "Om"],
-	["expertise", "Expertise", "Ekspertise"],
+	["about", "About", "Om meg"],
 ] as const
 
 function Heading({
@@ -134,6 +151,7 @@ export function Playground() {
 	const reduced = useReducedMotion()
 	const settings = { ...values, slow, reduced }
 	const [language, setLanguage] = useState(0)
+	const prefix = language ? "" : "/en"
 	const [entranceImage, setEntranceImage] = useState(0)
 	const [hoverImage, setHoverImage] = useState(1)
 	const [entranceView, setEntranceView] = useState<number>()
@@ -209,7 +227,29 @@ export function Playground() {
 				</div>
 			</div>
 			<section>
-				<Heading index='01' title='Text links'>
+				<Heading index='01' title='Link formation' />
+				<div className={styles["grid"]}>
+					{formations.map(([effect, title], i) => (
+						<article key={effect}>
+							<Caption index={i} title={title} />
+							<div className={styles["formation"]} lang='nb'>
+								{formationLinks.map(([hash, label]) => (
+									<FormationLink
+										key={hash}
+										effect={effect}
+										settings={settings}
+										href={"/#" + hash}
+									>
+										{label}
+									</FormationLink>
+								))}
+							</div>
+						</article>
+					))}
+				</div>
+			</section>
+			<section>
+				<Heading index='02' title='Text links'>
 					<Options
 						label='Sample language'
 						options={["EN", "NO"]}
@@ -217,6 +257,52 @@ export function Playground() {
 						onChange={setLanguage}
 					/>
 				</Heading>
+				<div className={styles["grid"]}>
+					{studies.map(([effect, title], i) => {
+						const props = { effect, settings }
+						return (
+							<article key={effect}>
+								<Caption index={i} title={title} />
+								<div
+									className={styles["examples"]}
+									lang={language ? "nb" : "en"}
+								>
+									<div>
+										{navigation.map(([hash, en, nb]) => (
+											<HoverLink
+												key={hash}
+												{...props}
+												href={(prefix || "/") + "#" + hash}
+											>
+												{language ? nb : en}
+											</HoverLink>
+										))}
+									</div>
+									{project && (
+										<h4>
+											<HoverLink
+												{...props}
+												href={prefix + "/project/" + project.slug}
+											>
+												{project.name}
+											</HoverLink>
+										</h4>
+									)}
+									<HoverLink {...props} href={"mailto:" + email}>
+										{email}
+									</HoverLink>
+									<p>
+										{language ? "Les mer " : "Learn more "}
+										<HoverLink {...props} href={(prefix || "/") + "#about"}>
+											{language ? "om meg" : "about me"}
+										</HoverLink>
+										.
+									</p>
+								</div>
+							</article>
+						)
+					})}
+				</div>
 				<div className={styles["grid"]}>
 					{links.map(([effect, title], i) => (
 						<article key={effect}>
@@ -238,7 +324,7 @@ export function Playground() {
 				</div>
 			</section>
 			<section>
-				<Heading index='02' title='Contact CTA' />
+				<Heading index='03' title='Contact CTA' />
 				<div className={styles["grid"]}>
 					{contacts.map(([effect, title], i) => (
 						<article key={effect}>
@@ -257,7 +343,7 @@ export function Playground() {
 				</div>
 			</section>
 			<section>
-				<Heading index='03' title='Image entrances'>
+				<Heading index='04' title='Image entrances'>
 					<ImageView
 						label='Entrance view'
 						effects={entranceEffects}
@@ -279,7 +365,7 @@ export function Playground() {
 				/>
 			</section>
 			<section>
-				<Heading index='04' title='Image hover'>
+				<Heading index='05' title='Image hover'>
 					<ImageView
 						label='Hover view'
 						effects={hovers}
@@ -312,7 +398,7 @@ export function Playground() {
 				</div>
 			</section>
 			<section>
-				<Heading index='05' title='Hero choreography'>
+				<Heading index='06' title='Hero choreography'>
 					<Options
 						label='Hero variation'
 						options={["A — Atmospheric", "B — Signal", "C — Hybrid"]}

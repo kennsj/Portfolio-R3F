@@ -208,6 +208,7 @@
 }
 
 .action {
+	padding-inline-end: 4px;
 	color: var(--tertiary-color);
 }
 

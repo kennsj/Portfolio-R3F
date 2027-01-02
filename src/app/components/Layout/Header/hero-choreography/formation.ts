@@ -1,5 +1,5 @@
-import { createAuroraTextReveal } from "../../app/components/Layout/Header/aurora-text-reveal"
-import { createRefraction } from "../../app/components/Layout/Project/formation-image/refraction"
+import { createAuroraTextReveal } from "../aurora-text-reveal"
+import { createRefraction } from "../../Project/formation-image/refraction"
 import { generator, type Config } from "./configuration"
 
 export function formations(

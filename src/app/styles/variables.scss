@@ -73,6 +73,18 @@
 	--shift-title-ease: cubic-bezier(0.26, 1, 0.48, 1);
 }
 
+[data-sky] {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+}
+
+[data-sky] #canvas {
+	opacity: 1 !important;
+	filter: none !important;
+	transform: none !important;
+}
+
 #canvas {
 	position: fixed;
 	top: 0;

@@ -1,4 +1,6 @@
+import AnimatedLink, { LinkText } from "../../UI/AnimatedLink/AnimatedLink"
 import type { AppLocale } from "../../../hooks/useI18n"
+import KMark from "../../UI/k-mark/k-mark"
 import styles from "./Header.module.scss"
 
 const featuredProject = {
@@ -22,11 +24,11 @@ const HeroContent = ({ locale, headingRef, splitRole }: HeroContentProps) => (
 					<>
 						<span>Designer</span> <span>&amp;</span>{" "}
 						<span>
-							{locale === "nb" ? "webutvikler" : "front-end developer"}
+							{locale === "nb" ? "frontendutvikler" : "front-end developer"}
 						</span>
 					</>
 				) : locale === "nb" ? (
-					<>Designer &amp; webutvikler</>
+					<>Designer &amp; frontendutvikler</>
 				) : (
 					<>Designer &amp; front-end developer</>
 				)}
@@ -37,11 +39,15 @@ const HeroContent = ({ locale, headingRef, splitRole }: HeroContentProps) => (
 				<span className={styles["last-name"]}>Jørgensen</span>
 			</h1>
 		</div>
-		<a className={styles["feature"]} href={featuredProject.href}>
+		<AnimatedLink className={styles["feature"]} href={featuredProject.href}>
 			<span className={styles["feature-label"]} data-feature-label>
 				{locale === "nb" ? "Siste prosjekt" : "Latest project"}
 			</span>
-			<span className={styles["feature-media"]} data-feature-media>
+			<span
+				className={styles["feature-media"]}
+				data-feature-media
+				data-cursor='project'
+			>
 				<img
 					src={featuredProject.image}
 					srcSet={featuredProject.thumbnail + " 960w"}
@@ -51,10 +57,10 @@ const HeroContent = ({ locale, headingRef, splitRole }: HeroContentProps) => (
 				/>
 			</span>
 			<span className={styles["caption"]} data-feature-caption>
-				{featuredProject.name}
-				<span aria-hidden='true'>↗</span>
+				<LinkText>{featuredProject.name}</LinkText>
+				<KMark navigation direction='up-right' size='0.85em' />
 			</span>
-		</a>
+		</AnimatedLink>
 	</div>
 )
 

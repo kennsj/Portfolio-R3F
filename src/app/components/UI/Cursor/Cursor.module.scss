@@ -1,20 +1,116 @@
 .lens {
 	position: fixed;
-	top: 0;
-	left: 0;
-	width: 1.2rem;
-	height: 1.2rem;
-	border-radius: 50%;
-	transform: translate(-50%, -50%);
+	top: -32px;
+	left: -32px;
+	width: 72px;
+	height: 72px;
+	display: grid;
+	place-items: center;
 	pointer-events: none;
 	z-index: 1000;
 	opacity: 0;
-	background: var(--aurora-mint);
+	transition: opacity var(--motion-micro);
 	mix-blend-mode: difference;
+	--segment-opacity: 0;
+	--stroke-scale: 0.06;
+	--dot-scale: calc(14 / 64);
+
+	&[data-visible="true"] {
+		opacity: 1;
+	}
+
+	&[data-mode="text"] {
+		visibility: hidden;
+	}
+
+	.shape {
+		display: grid;
+		place-items: center;
+		transition: scale 160ms var(--ease-out);
+	}
+
+	&[data-pressed="true"] .shape {
+		scale: 0.8;
+		transition-duration: 85ms;
+	}
+
+	.shape::before,
+	span {
+		grid-area: 1 / 1;
+	}
+
+	.shape::before {
+		content: "";
+		width: 72px;
+		height: 72px;
+		border-radius: 50%;
+		background: var(--tertiary-color);
+		transform: scale(var(--dot-scale));
+		transition:
+			background-color 160ms ease,
+			transform 240ms var(--ease-out);
+	}
+
+	span {
+		display: flex;
+		transition: scale 180ms var(--ease-out);
+	}
+
+	svg path {
+		transform-box: view-box;
+		transform-origin: center;
+		scale: var(--stroke-scale);
+		transition:
+			scale 300ms var(--ease-out),
+			opacity 190ms ease-out;
+
+		&:last-child {
+			transition-duration: 360ms, 240ms;
+			transition-delay: var(--stroke-delay, 0ms);
+		}
+	}
+
+	&[data-mode="active"] {
+		--dot-scale: calc(7 / 64);
+	}
+
+	&[data-mode="project"],
+	&[data-mode="left"],
+	&[data-mode="right"] {
+		--segment-opacity: 1;
+		--stroke-scale: 1;
+		--stroke-delay: 55ms;
+		--dot-scale: 0;
+	}
+
+	&[data-mode="left"] span {
+		scale: -1 1;
+	}
+
+	&[data-mode="project"] {
+		mix-blend-mode: normal;
+		--dot-scale: 1;
+
+		.shape::before {
+			background: color-mix(in srgb, var(--signal-black) 82%, transparent);
+		}
+	}
 }
 
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
 	.lens {
 		display: none;
+	}
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+	html.tracking.text,
+	html.tracking.text :is(input, textarea, [contenteditable]) {
+		cursor: text;
+	}
+
+	html.tracking:not(.text),
+	html.tracking :is(a[href], button, summary, [data-cursor]) {
+		cursor: none;
 	}
 }

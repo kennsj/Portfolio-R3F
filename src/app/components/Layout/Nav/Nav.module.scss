@@ -24,7 +24,7 @@
 		position: absolute;
 		inset: 0 calc((100% - 100vw) / 2);
 		z-index: -1;
-		background: var(--color-black);
+		// background: var(--color-black);
 		opacity: 0;
 		pointer-events: none;
 		transition: opacity 220ms ease;
@@ -44,8 +44,12 @@
 	}
 }
 
-.nav-intro-pending :is([data-intro-logo], [data-intro-link]) {
-	visibility: hidden;
+.logo {
+	display: block;
+	height: clamp(1.65rem, 2.2vw, 2rem);
+	width: auto;
+	fill: var(--primary-color);
+	overflow: visible;
 }
 
 .identity {
@@ -54,12 +58,6 @@
 	align-items: center;
 	min-height: 2.75rem;
 	color: var(--primary-color);
-
-	img {
-		display: block;
-		width: auto;
-		height: clamp(1.65rem, 2.2vw, 2rem);
-	}
 }
 
 .actions {
@@ -117,7 +115,6 @@
 		color: inherit;
 		transition: color var(--motion-ui);
 
-		&:hover,
 		&:focus-visible,
 		&.active {
 			color: var(--tertiary-color);
@@ -133,37 +130,8 @@
 	color: inherit;
 	font-weight: 500;
 
-	span {
-		transition: translate 350ms var(--ease-out);
-	}
-
-	&:is(:hover, :focus-visible) {
-		.contact-identity {
-			translate: 0 -2px;
-		}
-
-		span:last-child {
-			translate: 2px -2px;
-		}
-
-		.contact-label::after {
-			scale: 1 1;
-		}
-	}
-}
-
-.contact-label {
-	position: relative;
-
-	&::after {
-		content: "";
-		position: absolute;
-		inset: auto 0 -3px;
-		height: 1px;
-		background: currentColor;
-		scale: 0 1;
-		transform-origin: left;
-		transition: scale 350ms var(--ease-out);
+	&:focus-visible {
+		color: var(--tertiary-color);
 	}
 }
 
@@ -272,7 +240,7 @@
 
 		text-transform: uppercase;
 
-		span {
+		> span:first-child {
 			font-family: var(--font-family-ibm);
 			font-size: var(--font-size-label);
 			font-weight: 400;
@@ -280,7 +248,6 @@
 			color: var(--aurora-mint);
 		}
 
-		&:hover,
 		&:focus-visible,
 		&.active {
 			color: var(--aurora-mint);
@@ -333,8 +300,6 @@
 @media (prefers-reduced-motion: reduce) {
 	.nav,
 	.nav::before,
-	.contact-action span,
-	.contact-label::after,
 	.language span {
 		transition: none;
 	}

@@ -1,3 +1,4 @@
+import KMark from "../../UI/k-mark/k-mark"
 import { useLayoutEffect, useRef } from "react"
 import { useGSAP } from "@gsap/react"
 import gsap from "gsap"
@@ -8,7 +9,7 @@ import { usePageTransition } from "../../../hooks/usePageTransition"
 import { deterministicCharacterOrder } from "../../../hooks/use-character-reveal"
 import styles from "./ProjectCase.module.scss"
 import HeadingAnimation from "../../UI/HeadingAnimation/HeadingAnimation"
-import AnimatedLink from "../../UI/AnimatedLink/AnimatedLink"
+import AnimatedLink, { LinkText } from "../../UI/AnimatedLink/AnimatedLink"
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
@@ -22,7 +23,7 @@ type Project = {
 	media: { src: string; width: number; height: number }
 	color: string
 	live?: string
-	next: { title: string; slug: string }
+	adjacent: { title: string; slug: string; previous?: boolean }
 }
 
 const projects: Record<string, Project> = {
@@ -47,7 +48,7 @@ const projects: Record<string, Project> = {
 			width: 1448,
 			height: 1086,
 		},
-		next: { title: "Verchia", slug: "verchia" },
+		adjacent: { title: "Verchia", slug: "verchia" },
 	},
 	verchia: {
 		title: "Verchia",
@@ -74,7 +75,7 @@ const projects: Record<string, Project> = {
 			width: 1448,
 			height: 1086,
 		},
-		next: { title: "Tørrfesken", slug: "torrfesken" },
+		adjacent: { title: "Manshausen", slug: "manshausen", previous: true },
 	},
 	pradelna: {
 		title: "Tørrfesken",
@@ -95,7 +96,7 @@ const projects: Record<string, Project> = {
 			width: 1536,
 			height: 1024,
 		},
-		next: { title: "Verchia", slug: "verchia" },
+		adjacent: { title: "Verchia", slug: "verchia" },
 	},
 	"dialog-exe": {
 		title: "Dialog eXe",
@@ -115,7 +116,7 @@ const projects: Record<string, Project> = {
 			width: 1448,
 			height: 1086,
 		},
-		next: { title: "Manshausen", slug: "manshausen" },
+		adjacent: { title: "Manshausen", slug: "manshausen" },
 	},
 }
 
@@ -298,13 +299,28 @@ export default function ProjectCase({ slug }: { slug: keyof typeof projects }) {
 				</div>
 			</section>
 			<AnimatedLink
-				className={styles.next}
-				href={`/project/${project.next.slug}`}
-				onClick={(event) => go(event, `/project/${project.next.slug}`)}
+				className={styles["adjacent"]}
+				data-cursor={project.adjacent.previous ? "left" : "right"}
+				href={`/project/${project.adjacent.slug}`}
+				onClick={(event) => go(event, `/project/${project.adjacent.slug}`)}
 			>
-				<span>{locale === "nb" ? "Neste prosjekt" : "Next project"}</span>
-				<strong>{project.next.title}</strong>
-				<i aria-hidden='true' />
+				<span>
+					{project.adjacent.previous
+						? locale === "nb"
+							? "Forrige prosjekt"
+							: "Previous project"
+						: locale === "nb"
+							? "Neste prosjekt"
+							: "Next project"}
+				</span>
+				<strong>
+					<LinkText>{project.adjacent.title}</LinkText>
+				</strong>
+				<KMark
+					navigation
+					direction={project.adjacent.previous ? "left" : "right"}
+					size='clamp(1rem, 2vw, 1.6rem)'
+				/>
 			</AnimatedLink>
 		</article>
 	)

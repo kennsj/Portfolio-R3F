@@ -1,0 +1,9 @@
+.label {
+	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) and (hover: hover) {
+	a:hover .label {
+		color: var(--tertiary-color);
+	}
+}

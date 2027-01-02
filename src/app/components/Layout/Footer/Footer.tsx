@@ -1,17 +1,57 @@
+import KMark from "../../UI/k-mark/k-mark"
 import { useEffect, useRef, type MouseEvent } from "react"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import ScrollSmoother from "gsap/ScrollSmoother"
 import { gsapScrollToTop } from "../../../utils/gsapScroll"
 import { usePageTransition } from "@/app/hooks/usePageTransition"
 import { useI18n } from "@/app/hooks/useI18n"
-import ArrowIcon from "../../UI/ArrowIcon/ArrowIcon"
-import HeadingAnimation from "../../UI/HeadingAnimation/HeadingAnimation"
+import gsap from "gsap"
+import { setFooterProgress } from "../../Experiences/lightStore"
 import AnimatedLink from "../../UI/AnimatedLink/AnimatedLink"
-import styles from "./Footer.module.scss"
+import styles from "./footer.module.css"
 
 const Footer = () => {
 	const { transitionTo } = usePageTransition()
 	const { locale, setLocale, t } = useI18n()
+
+	const footer = useRef<HTMLElement>(null)
+
+	useEffect(() => {
+		const root = footer.current
+		if (!root) return
+		const media = gsap.matchMedia()
+		media.add(
+			"(prefers-reduced-motion: no-preference)",
+			() => {
+				const sky = ScrollTrigger.create({
+					trigger: root,
+					start: "top bottom",
+					end: "top top",
+					onUpdate: (self) => setFooterProgress(self.progress),
+					onRefresh: (self) => setFooterProgress(self.progress),
+				})
+				setFooterProgress(sky.progress)
+				for (const group of root.querySelectorAll("[data-reveal]")) {
+					gsap.from(group.children, {
+						opacity: 0,
+						y: 12,
+						duration: 0.65,
+						stagger: 0.075,
+						ease: "power2.out",
+						clearProps: "opacity,transform",
+						scrollTrigger: {
+							trigger: group,
+							start: "clamp(top 94%)",
+							once: true,
+						},
+					})
+				}
+				return () => setFooterProgress(0)
+			},
+			root,
+		)
+		return () => media.revert()
+	}, [])
 
 	const keepFooterInView = useRef(false)
 	const switchLanguage = (language: typeof locale) => {
@@ -54,6 +94,7 @@ const Footer = () => {
 
 	return (
 		<footer
+			ref={footer}
 			id='contact'
 			className={styles["footer"]}
 			data-aurora-state
@@ -62,24 +103,27 @@ const Footer = () => {
 		>
 			<div className={styles["inner"]}>
 				<div className={styles["primary"]}>
-					<div className='section-label'>
-						<span>04 - {locale === "nb" ? "Kontakt" : "Contact"}</span>
-					</div>
-					<HeadingAnimation level={2} key={locale}>
+					<h2 data-reveal>
 						{invitation.map((line) => (
 							<span key={line}>{line}</span>
 						))}
-					</HeadingAnimation>
+					</h2>
 					<AnimatedLink
 						className={styles["email"]}
 						href='mailto:hei@kennethjorgensen.no'
-						animateText={false}
 					>
-						hei@kennethjorgensen.no <ArrowIcon />
+						hei@kennethjorgensen.no <KMark navigation direction='up-right' />
 					</AnimatedLink>
 				</div>
 
-				<div className={styles["secondary"]}>
+				<div className={styles["secondary"]} data-reveal>
+					<img
+						className={styles["logo"]}
+						alt=''
+						src='/kj-logo.svg'
+						width='156'
+						height='188'
+					/>
 					<nav aria-label={t.footerNavigationLabel}>
 						<AnimatedLink href='/' onClick={goTo("/")}>
 							{t.footerHome}
@@ -95,34 +139,29 @@ const Footer = () => {
 						</AnimatedLink>
 					</nav>
 
-					<div className={styles["meta"]}>
-						<div>
-							<span>{locale === "nb" ? "Sted" : "Location"}</span>
-							<p>Bodø / 67° N 14° E</p>
-						</div>
-						<div>
-							<span>{locale === "nb" ? "Sosialt" : "Social"}</span>
-							<AnimatedLink
-								href='https://www.linkedin.com/in/kennethstrandjorgensen/'
-								target='_blank'
-								rel='noreferrer'
-								className={styles["social-link"]}
-							>
-								LinkedIn
-							</AnimatedLink>
-							<AnimatedLink
-								href='https://github.com/kennsj'
-								target='_blank'
-								rel='noreferrer'
-								className={styles["social-link"]}
-							>
-								GitHub
-							</AnimatedLink>
-						</div>
+					<p className={styles["location"]}>
+						Bodø, {locale === "nb" ? "Norge" : "Norway"}
+						<br />
+						67° N 14° E
+					</p>
+					<div className={styles["social"]}>
+						<AnimatedLink
+							href='https://www.linkedin.com/in/kennethstrandjorgensen/'
+							target='_blank'
+							rel='noreferrer'
+						>
+							LinkedIn
+						</AnimatedLink>
+						<AnimatedLink
+							href='https://github.com/kennsj'
+							target='_blank'
+							rel='noreferrer'
+						>
+							GitHub
+						</AnimatedLink>
 					</div>
 				</div>
-
-				<div className={styles["utility"]}>
+				<div data-reveal className={styles["utility"]}>
 					<p>© {new Date().getFullYear()} Kenneth Jørgensen</p>
 					<div
 						className={styles["languages"]}
@@ -157,7 +196,7 @@ const Footer = () => {
 							gsapScrollToTop()
 						}}
 					>
-						{t.footerBackToTop} <ArrowIcon direction='up' />
+						{t.footerBackToTop} <KMark navigation direction='up' />
 					</AnimatedLink>
 				</div>
 			</div>

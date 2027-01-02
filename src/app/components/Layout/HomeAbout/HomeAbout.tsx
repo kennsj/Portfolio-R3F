@@ -10,37 +10,26 @@ gsap.registerPlugin(SplitText, ScrollTrigger)
 const copy = {
 	en: {
 		statement:
-			"I design websites and write the code behind them. I particularly enjoy working on the details of how a site looks, moves and feels.",
+			"I design and build websites. I especially enjoy the small details, like how a page moves and responds when you use it.",
 		supporting:
-			"I work with businesses and creative teams that want design and development to feel like one continuous process. The result is thoughtful, responsive work that stays true to the original idea all the way to launch.",
+			"My background is in graphic design, interaction design and front-end development. I've built websites for cinemas and cultural venues across Norway. I'm currently working on my own projects and am open to freelance work and a permanent role.",
 	},
 	nb: {
 		statement:
-			"Jeg designer og utvikler nettsider. Jeg liker spesielt godt å jobbe med detaljene som avgjør hvordan en nettside ser ut og føles å bruke.",
+			"Jeg designer og utvikler nettsider. Jeg er spesielt opptatt av små detaljer, som hvordan ting beveger seg og reagerer når du bruker siden.",
 		supporting:
-			"Jeg samarbeider med bedrifter og kreative team som ønsker at design og utvikling skal være én sammenhengende prosess. Resultatet er gjennomarbeidede, responsive løsninger som beholder den opprinnelige ideen helt frem til lansering.",
+			"Jeg har bakgrunn fra grafisk design, interaksjonsdesign og frontendutvikling. Tidligere har jeg laget nettsider for kinoer og kulturhus rundt om i Norge. Nå jobber jeg med egne prosjekter og er åpen for både frilansoppdrag og fast jobb.",
 	},
 } as const
 
 const HomeAbout = () => {
-	const { locale } = useI18n()
+	const { locale, t } = useI18n()
 	const sectionRef = useRef<HTMLElement>(null)
 	const contentRef = useRef<HTMLDivElement>(null)
 	const statementRef = useRef<HTMLHeadingElement>(null)
 	const supportingRef = useRef<HTMLDivElement>(null)
 	const metadataRef = useRef<HTMLDListElement>(null)
-	const content =
-		locale === "nb"
-			? {
-					...copy[locale],
-					supporting:
-						"Jeg har bakgrunn fra grafisk design, interaksjonsdesign og frontendutvikling. Tidligere har jeg designet og utviklet nettsider for kinoer og kulturhus rundt om i Norge. Nå jobber jeg med egne prosjekter og er åpen for både frilansoppdrag og en fast stilling.",
-				}
-			: {
-					...copy[locale],
-					supporting:
-						"I have designed and developed websites for cinemas and cultural venues across Norway. I now work on independent projects and am open to freelance assignments and a permanent role.",
-				}
+	const content = copy[locale]
 	const metadata = [
 		{
 			label: locale === "nb" ? "Bakgrunn" : "Background",
@@ -56,6 +45,10 @@ const HomeAbout = () => {
 		{
 			label: locale === "nb" ? "Praksis" : "Internship",
 			value: "Unfold AS\nTrigger Oslo",
+		},
+		{
+			label: t.expertiseEyebrow,
+			value: t.expertiseModes.join("\n"),
 		},
 	]
 
@@ -88,7 +81,7 @@ const HomeAbout = () => {
 
 				timeline
 					.from(split.words, {
-						opacity: 0.18,
+						opacity: 0,
 						filter: "blur(9px)",
 						duration: 0.34,
 						stagger: { amount: 0.38 },
@@ -103,7 +96,7 @@ const HomeAbout = () => {
 							stagger: 0.04,
 							ease: "power2.out",
 						},
-						0.51,
+						0.51
 					)
 					// Keep the last fifth of the pin fully readable in both directions.
 					.to({}, { duration: 0.2 })
@@ -113,7 +106,7 @@ const HomeAbout = () => {
 					timeline.kill()
 					split.revert()
 				}
-			},
+			}
 		)
 
 		return () => media.revert()

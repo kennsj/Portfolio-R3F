@@ -24,11 +24,14 @@ import Nav from "../../app/components/Layout/Nav/Nav"
 import Header from "../../app/components/Layout/Header/Header"
 import ProgressiveBackground from "../../app/components/Experiences/ProgressiveBackground"
 import { useReducedMotion } from "../motion"
-import { preset, variations, type Config } from "./configuration"
+import {
+	preset,
+	variations,
+	type Config,
+} from "../../app/components/Layout/Header/hero-choreography/configuration"
 import { usePlayback } from "./playback"
 import { Editor } from "./editor"
 import styles from "./study.module.css"
-import logo from "../../../public/kj-logo.svg?raw"
 
 type Props = {
 	variation: number
@@ -36,27 +39,6 @@ type Props = {
 	close: () => void
 }
 const Preview = createContext<Props>(null!)
-const artwork = new DOMParser().parseFromString(logo, "image/svg+xml")
-const [j, ...k] = Array.from(
-	artwork.querySelectorAll("path"),
-	(p) => p.getAttribute("d")!,
-)
-const monogram = (
-	<svg
-		className={styles.logo}
-		role='img'
-		aria-label='Kenneth Jørgensen'
-		viewBox={artwork.documentElement.getAttribute("viewBox")!}
-	>
-		<g data-letter='K'>
-			{k.map((d) => (
-				<path key={d} d={d} />
-			))}
-		</g>
-		<path data-letter='J' d={j} />
-	</svg>
-)
-
 // The real navigation and KP link consume router context. Keep the study
 // isolated from site routes, history, analytics and persisted locale.
 export default function HeroStudy(props: Props) {
@@ -153,7 +135,7 @@ function Stage() {
 							<div data-sky=''>
 								<ProgressiveBackground />
 							</div>
-							<Nav logo={monogram} />
+							<Nav />
 							<Header externalMotion />
 						</KpProvider>
 					</HeroIntroProvider>

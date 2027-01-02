@@ -1,7 +1,7 @@
 import gsap from "gsap"
 import { useLayoutEffect, useRef, useState, type RefObject } from "react"
-import { choreography } from "./choreography"
-import type { Config } from "./configuration"
+import { choreography } from "../../app/components/Layout/Header/hero-choreography/choreography"
+import type { Config } from "../../app/components/Layout/Header/hero-choreography/configuration"
 
 export function usePlayback(
 	root: RefObject<HTMLElement>,

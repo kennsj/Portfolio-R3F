@@ -1,5 +1,9 @@
 import { useState } from "react"
-import { groups, type Config, type Group } from "./configuration"
+import {
+	groups,
+	type Config,
+	type Group,
+} from "../../app/components/Layout/Header/hero-choreography/configuration"
 import styles from "./study.module.css"
 
 const controls = {

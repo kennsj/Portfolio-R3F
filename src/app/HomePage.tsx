@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import Header from "./components/Layout/Header/Header";
 import Aurora from "./components/Layout/Aurora/Aurora";
-import Expertise from "./components/Layout/Expertise/Expertise";
 import Projects from "./components/Layout/Project/Projects";
 import { useI18n } from "./hooks/useI18n";
 import styles from "./styles/Homepage.module.scss";
@@ -24,9 +23,6 @@ export default function HomePage() {
 
       <Suspense>
         <Projects />
-      </Suspense>
-      <Suspense>
-        <Expertise />
       </Suspense>
       <section
         id="signal"

@@ -35,7 +35,11 @@ export function smooth(value: number, start = 0, end = 1) {
 }
 
 // A reversible playhead keeps partial formations intact on rapid re-entry.
-export function useInteraction(settings: Settings, factor: number) {
+export function useInteraction(
+	settings: Settings,
+	factor: number,
+	forward = false,
+) {
 	const [pointed, setPointed] = useState(false)
 	const [focused, setFocused] = useState(false)
 	const active = pointed || focused
@@ -50,22 +54,30 @@ export function useInteraction(settings: Settings, factor: number) {
 			setProgress(value)
 			return
 		}
-		const distance = Math.abs(value - head.value)
+		// A travelling line rests at odd integers and clears at even ones.
+		const target = forward
+			? value + 2 * Math.ceil((head.value - value) / 2)
+			: value
+		const distance = Math.abs(target - head.value)
 		if (!distance) return
 		const tween = gsap.to(head, {
-			value,
+			value: target,
 			duration:
-				duration * factor * (slow ? 4 : 1) * distance * (active ? 1 : 0.8),
+				duration *
+				factor *
+				(slow ? 4 : 1) *
+				Math.min(distance, 1) *
+				(active ? 1 : 0.8),
 			ease: "none",
 			onUpdate: () => setProgress(head.value),
 		})
 		return () => {
 			tween.kill()
 		}
-	}, [active, duration, factor, slow, reduced])
+	}, [active, duration, factor, slow, reduced, forward])
 
 	return {
-		progress,
+		progress: forward ? progress % 2 : progress,
 		events: {
 			onPointerEnter: () => setPointed(true),
 			onPointerLeave: () => setPointed(false),

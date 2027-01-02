@@ -30,9 +30,7 @@ export type Translations = {
 	menuOpen: string
 	menuClose: string
 	expertiseEyebrow: string
-	expertiseTitleLineOne: string
-	expertiseTitleLineTwo: string
-	expertiseModes: Array<{ title: string; description: string; meta: string }>
+	expertiseModes: string[]
 	auroraEyebrow: string
 	auroraTitleLineOne: string
 	auroraTitleLineTwo: string
@@ -72,39 +70,17 @@ export const translations: Record<AppLocale, Translations> = {
 		menuOpen: "Menu",
 		menuClose: "Close",
 		expertiseEyebrow: "Expertise",
-		expertiseTitleLineOne: "I design it.",
-		expertiseTitleLineTwo: "I build it.",
 		expertiseModes: [
-			{
-				title: "Visual direction",
-				description:
-					"personality.	I work with typography, colour and imagery to give each project its own identity.",
-				meta: "01 / direction",
-			},
-			{
-				title: "UX/UI & Interactions",
-				description:
-					"I figure out how people move through a website and where they might get stuck.",
-				meta: "02 / interaction",
-			},
-			{
-				title: "Digital products",
-				description:
-					"I design websites around the people who use them and the content they come for.",
-				meta: "03 / product",
-			},
-			{
-				title: "Creative frontend",
-				description:
-					"I build the interfaces I design, including the animations and interactions.",
-				meta: "04 / development",
-			},
+			"Visual direction",
+			"UX/UI & interaction",
+			"Digital products",
+			"Creative frontend",
 		],
-		auroraEyebrow: "Live signal",
-		auroraTitleLineOne: "Aurora as",
-		auroraTitleLineTwo: "interface",
+		auroraEyebrow: "Aurora activity",
+		auroraTitleLineOne: "The northern lights",
+		auroraTitleLineTwo: "in Bodø",
 		auroraExplanation:
-			"The live KP index drives the colour, intensity and movement of the aurora across this site. Move the signal to simulate the sky and see the interface respond.",
+			"The northern lights on this site follow the live Kp index. As activity changes, so do their colours, brightness and movement. Drag the slider to see what happens.",
 		auroraCalm: "Quiet sky",
 		auroraActive: "Active sky",
 		footerNavigationLabel: "Footer navigation",
@@ -118,15 +94,15 @@ export const translations: Record<AppLocale, Translations> = {
 		footerContact: "Contact",
 		errorTitle: "Something went wrong",
 		errorPrefix: "Error",
-		auroraLocationCity: "Bodø ,",
+		auroraLocationCity: "Bodø,",
 		auroraLocationRegion: "Norway",
-		auroraKpIndex: "KP Index",
-		auroraVisibleTonight: "- visible from Bodø tonight",
-		auroraSliderLabel: "Adjust the Aurora forecast",
+		auroraKpIndex: "Kp index",
+		auroraVisibleTonight: "may be visible from Bodø tonight",
+		auroraSliderLabel: "Adjust aurora activity",
 		auroraReset: "Reset",
-		auroraResetAria: "Reset the Aurora forecast",
+		auroraResetAria: "Return to the live Kp index",
 		auroraDisclaimer:
-			"Disclaimer: The aurora depicted in the background is an artistic interpretation. Colours, speed, and behaviour may not reflect actual conditions above Bodo. The best chances are between September and April, if the clouds cooperate, which is rarely.",
+			"The northern lights in the background are my own interpretation of the sky above Bodø. The colours and movement might look different outside. Your best chance of seeing them is between September and April, if the clouds cooperate. Which they very rarely do.",
 		seoTitle: "Designer & Front-End Developer in Bodø | Kenneth Jørgensen",
 		seoDescription:
 			"Designer and front-end developer in Bodø helping businesses and creative teams with visual direction, web design, and production-ready front-end development.",
@@ -163,64 +139,42 @@ export const translations: Record<AppLocale, Translations> = {
 		menuOpen: "Meny",
 		menuClose: "Lukk",
 		expertiseEyebrow: "Ekspertise",
-		expertiseTitleLineOne: "Jeg designer det.",
-		expertiseTitleLineTwo: "Jeg bygger det.",
 		expertiseModes: [
-			{
-				title: "Visuell retning",
-				description:
-					"Jeg finner det visuelle grepet som gir prosjektet retning, tydelighet og personlighet.",
-				meta: "01 / retning",
-			},
-			{
-				title: "UX/UI & Interaksjon",
-				description:
-					"Jeg gjør komplekse ting enklere gjennom struktur, flyt og gjennomtenkte interaksjoner.",
-				meta: "02 / interaksjon",
-			},
-			{
-				title: "Digitale produkter",
-				description:
-					"Jeg designer nettsider og digitale løsninger rundt ekte innhold, behov og brukere.",
-				meta: "03 / produkt",
-			},
-			{
-				title: "Kreativ frontend",
-				description:
-					"Jeg tar designet helt ut i kode, med komponenter, animasjon og detaljer som holder i produksjon.",
-				meta: "04 / utvikling",
-			},
+			"Visuell retning",
+			"UX/UI & Interaksjon",
+			"Digitale produkter",
+			"Kreativ frontend",
 		],
-		auroraEyebrow: "Levende signal",
-		auroraTitleLineOne: "Nordlyset som",
-		auroraTitleLineTwo: "grensesnitt",
+		auroraEyebrow: "Nordlysaktivitet",
+		auroraTitleLineOne: "Nordlyset",
+		auroraTitleLineTwo: "i Bodø",
 		auroraExplanation:
-			"Den levende KP-indeksen styrer fargen, intensiteten og bevegelsen i nordlyset på siden. Flytt signalet for å simulere himmelen og se grensesnittet svare.",
+			"Nordlyset på denne nettsiden følger Kp-indeksen i sanntid. Aktiviteten styrer fargene, lysstyrken og bevegelsene i nordlyset. Dra i glidebryteren for å prøve selv.",
 		auroraCalm: "Stille himmel",
 		auroraActive: "Aktiv himmel",
 		footerNavigationLabel: "Bunnavigasjon",
 		footerBackToTop: "Til toppen",
-		navAbout: "Om",
+		navAbout: "Om meg",
 		navContact: "Kontakt",
 		headerTagline: "Designer. Utvikler. Sporadisk gamer.",
 		footerHome: "Hjem",
-		footerAbout: "Om",
+		footerAbout: "Om meg",
 		footerWork: "Prosjekter",
 		footerContact: "Kontakt",
 		errorTitle: "Noe gikk galt",
 		errorPrefix: "Feil",
 		auroraLocationCity: "Bodø,",
 		auroraLocationRegion: "Norge",
-		auroraKpIndex: "KP-indeks",
-		auroraVisibleTonight: "- synlig fra Bodø i kveld",
-		auroraSliderLabel: "Juster nordlysvarselet",
+		auroraKpIndex: "Kp-indeks",
+		auroraVisibleTonight: "mulig å se fra Bodø i kveld",
+		auroraSliderLabel: "Juster nordlysaktiviteten",
 		auroraReset: "Nullstill",
-		auroraResetAria: "Nullstill nordlysvarselet",
+		auroraResetAria: "Gå tilbake til gjeldende Kp-indeks",
 		auroraDisclaimer:
-			"Forbehold: Nordlyset i bakgrunnen er en kunstnerisk tolkning. Farger, hastighet og bevegelse speiler ikke alltid faktiske forhold over Bodø. De beste sjansene er mellom september og april, hvis skyene samarbeider, noe de sjelden gjør.",
-		seoTitle: "Designer og webutvikler i Bodø | Kenneth Jørgensen",
+			"Nordlyset i bakgrunnen er en artistisk tolkning av himmelen over Bodø. Fargene og bevegelsene stemmer nødvendigvis ikke med det du ser ute. Sjansene er størst fra september til april, hvis skyene samarbeider. Noe de sjeldent gjør.",
+		seoTitle: "Designer og frontendutvikler i Bodø | Kenneth Jørgensen",
 		seoDescription:
-			"Designer og webutvikler i Bodø som hjelper bedrifter og kreative team med visuell retning, webdesign og produksjonsklar frontend.",
+			"Designer og frontendutvikler i Bodø som hjelper bedrifter og kreative team med visuell retning, webdesign og produksjonsklar frontend.",
 		seoProjectIndexTitle: "Utvalgte prosjekter — Kenneth Jørgensen",
 		seoProjectIndexDescription:
 			"Case og arbeid innen webdesign, UI og frontend av Kenneth Jørgensen — designer og utvikler i Bodø, Nordland, Nord-Norge.",
@@ -255,7 +209,7 @@ export const SEO_DEFAULT_OG_IMAGE_PATH = "/og.jpg"
 
 export function getSeoForPath(
 	pathname: string,
-	t: Translations,
+	t: Translations
 ): { title: string; description: string } {
 	const path = pathname.replace(/\/$/, "") || "/"
 	if (path === "/project") {
@@ -338,7 +292,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 				))
 			},
 		}),
-		[hash, locale, pathname],
+		[hash, locale, pathname]
 	)
 
 	return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>

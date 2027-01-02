@@ -90,8 +90,7 @@ const HeroMetadata = ({
             transitionTo("/#signal");
           }}
         >
-          <i aria-hidden="true" /> KP {kp.toFixed(1)}{" "}
-          <span aria-hidden="true">↗</span>
+          <i aria-hidden="true" /> Kp {kp.toFixed(1)}
         </a>
         <span
           id="hero-kp-explainer"

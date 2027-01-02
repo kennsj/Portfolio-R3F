@@ -1,0 +1,61 @@
+.link {
+	position: relative;
+	display: inline-block;
+	color: var(--text-light);
+	white-space: nowrap;
+	vertical-align: baseline;
+
+	&[data-effect="local"] {
+		color: var(--text-muted);
+	}
+
+	span {
+		pointer-events: none;
+	}
+
+	&:focus-visible {
+		outline: 1px solid var(--tertiary-color);
+		outline-offset: 4px;
+	}
+}
+
+.diffusion,
+.local,
+.signal {
+	position: absolute;
+	inset: 0;
+	color: var(--tertiary-color);
+	user-select: none;
+}
+
+.local span {
+	display: block;
+}
+
+.link:focus-visible .local span {
+	--x: 50%;
+	--y: 50%;
+}
+
+.signal {
+	inset: auto 0 -0.16em;
+	height: 1px;
+	overflow: hidden;
+
+	span {
+		display: block;
+		height: 100%;
+		background: linear-gradient(
+			90deg,
+			var(--aurora-mint),
+			var(--tertiary-color) 82%,
+			var(--text-light)
+		);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.link:is(:hover, :focus-visible) {
+		color: var(--tertiary-color);
+	}
+}

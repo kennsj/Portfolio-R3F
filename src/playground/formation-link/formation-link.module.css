@@ -1,0 +1,38 @@
+.link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	color: var(--text-light);
+	text-decoration: none;
+
+	> span {
+		position: relative;
+		pointer-events: none;
+	}
+
+	&[data-effect="random"] > span {
+		mask-size: 240% 240%;
+		mask-repeat: repeat;
+		mask-position: center;
+	}
+
+	&:focus-visible {
+		outline: 1px solid var(--tertiary-color);
+		outline-offset: 2px;
+	}
+}
+
+.copy {
+	position: absolute;
+	inset: 0;
+	color: var(--tertiary-color);
+	opacity: 0;
+	filter: blur(1px);
+	user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) and (hover: hover) {
+	.link:hover {
+		color: var(--tertiary-color);
+	}
+}

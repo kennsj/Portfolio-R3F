@@ -1,116 +1,132 @@
 import {
+	Children,
 	useRef,
 	useEffect,
 	type AnchorHTMLAttributes,
-	type FocusEvent,
 	type PointerEvent,
 } from "react"
 import gsap from "gsap"
 import { useI18n } from "../../../hooks/useI18n"
 import { localizePath } from "../../../utils/locale-path"
-
-type ActiveAnimation = {
-	timeline: gsap.core.Timeline
-	cleanup: () => void
-}
+import styles from "./animated-link.module.css"
+import { organicDissipation } from "./organic-dissipation"
 
 type AnimatedLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
 	animateText?: boolean
 }
 
-const REVEAL_DURATION = 0.9
-const REVEAL_BLUR = 3
+export function LinkText({ children }: { children: string }) {
+	return (
+		<span className={styles["label"]} data-link-text>
+			{Array.from(children, (letter, i) =>
+				letter.trim() ? <span key={i}>{letter}</span> : letter,
+			)}
+		</span>
+	)
+}
 
 const AnimatedLink = ({
 	animateText = true,
 	onPointerEnter,
 	onPointerLeave,
-	onFocus,
-	onBlur,
+	onPointerCancel,
 	children,
 	href,
 	...props
 }: AnimatedLinkProps) => {
 	const { locale } = useI18n()
-	const linkRef = useRef<HTMLAnchorElement>(null)
-	const activeAnimationRef = useRef<ActiveAnimation | null>(null)
+	const anchor = useRef<HTMLAnchorElement>(null)
+	const active = useRef<gsap.core.Animation | null>(null)
 	const localizedHref = href?.startsWith("/")
 		? localizePath(href, locale)
 		: href
 
-	useEffect(() => () => activeAnimationRef.current?.cleanup(), [])
-
-	const animate = () => {
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-		if (activeAnimationRef.current) {
-			activeAnimationRef.current.timeline.timeScale(1).play()
-			return
+	useEffect(() => {
+		if (!animateText) return
+		const link = anchor.current
+		const preference = window.matchMedia("(prefers-reduced-motion: reduce)")
+		function reset() {
+			if (!active.current) return
+			active.current.kill()
+			active.current = null
+			link
+				?.querySelectorAll("[data-link-text] > span")
+				.forEach((letter) => letter.removeAttribute("style"))
 		}
-
-		const link = linkRef.current
-		if (!link) return
-		let cleaned = false
-		const timeline = gsap.timeline({ paused: true })
-
-		const cleanup = () => {
-			if (cleaned) return
-			cleaned = true
-			timeline.kill()
-			gsap.set(link, { autoAlpha: 1, filter: "blur(0px)" })
-			activeAnimationRef.current = null
+		preference.addEventListener("change", reset)
+		return () => {
+			preference.removeEventListener("change", reset)
+			reset()
 		}
+	}, [locale, animateText])
 
-		activeAnimationRef.current = { timeline, cleanup }
-		timeline.fromTo(
-			link,
-			{
-				autoAlpha: 0.64,
-				filter: `blur(${REVEAL_BLUR}px)`,
-			},
-			{
-				autoAlpha: 1,
-				filter: "blur(0px)",
-				duration: REVEAL_DURATION,
-				ease: "power2.out",
-				immediateRender: false,
-			},
+	function enter(event: PointerEvent<HTMLAnchorElement>) {
+		onPointerEnter?.(event)
+		if (
+			!animateText ||
+			event.pointerType === "touch" ||
+			window.matchMedia("(prefers-reduced-motion: reduce)").matches
 		)
-		timeline.eventCallback("onReverseComplete", cleanup).play()
+			return
+		const link = event.currentTarget
+		const letters = Array.from(
+			link.querySelectorAll<HTMLElement>("[data-link-text] > span"),
+		)
+		if (!letters.length) return
+		active.current?.kill()
+		const accent = getComputedStyle(link)
+			.getPropertyValue("--tertiary-color")
+			.trim()
+		active.current = organicDissipation(letters, accent).play()
 	}
 
-	const reverse = () => {
-		const activeAnimation = activeAnimationRef.current
-		if (!activeAnimation) return
-		if (activeAnimation.timeline.progress() < 1) {
-			activeAnimation.timeline.timeScale(2.4).reverse()
-			return
-		}
-		activeAnimation.cleanup()
+	function restore(link: HTMLAnchorElement) {
+		if (!active.current) return
+		active.current.kill()
+		const letters = link.querySelectorAll<HTMLElement>(
+			"[data-link-text] > span",
+		)
+		if (!letters.length) return
+		active.current = gsap.to(letters, {
+			color: getComputedStyle(letters[0].parentElement!).color,
+			opacity: 1,
+			filter: "blur(0px)",
+			duration: 0.2,
+			ease: "sine.out",
+			clearProps: "color,opacity,filter",
+			onComplete: () => {
+				active.current = null
+			},
+		})
 	}
 
 	return (
 		<a
+			aria-label={
+				animateText && typeof children === "string" ? children : undefined
+			}
 			{...props}
+			ref={anchor}
 			href={localizedHref}
-			ref={linkRef}
-			onPointerEnter={(event: PointerEvent<HTMLAnchorElement>) => {
-				onPointerEnter?.(event)
-				if (animateText && event.pointerType !== "touch") animate()
-			}}
-			onPointerLeave={(event: PointerEvent<HTMLAnchorElement>) => {
+			onPointerEnter={enter}
+			onPointerLeave={(event) => {
 				onPointerLeave?.(event)
-				if (animateText) reverse()
+				restore(event.currentTarget)
 			}}
-			onFocus={(event: FocusEvent<HTMLAnchorElement>) => {
-				onFocus?.(event)
-				if (animateText) animate()
-			}}
-			onBlur={(event: FocusEvent<HTMLAnchorElement>) => {
-				onBlur?.(event)
-				if (animateText) reverse()
+			onPointerCancel={(event) => {
+				onPointerCancel?.(event)
+				restore(event.currentTarget)
 			}}
 		>
-			{children}
+			{animateText
+				? Children.map(children, (child) =>
+						typeof child === "string" && child.trim() ? (
+							<LinkText key={child}>{child}</LinkText>
+						) : (
+							child
+						),
+					)
+				: children}
 		</a>
 	)
 }

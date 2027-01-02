@@ -4,12 +4,32 @@ import gsap from "gsap"
 import { useLocation } from "@tanstack/react-router"
 import { stripLocalePrefix } from "../../../utils/locale-path"
 import { usePageTransition } from "../../../hooks/usePageTransition"
-import { useHeroIntro } from "../../../hooks/HeroIntroContext"
+import logo from "../../../../../public/kj-logo.svg?raw"
 import { useI18n } from "../../../hooks/useI18n"
 import styles from "./Nav.module.scss"
 import AnimatedLink from "../../UI/AnimatedLink/AnimatedLink"
 
-const Nav = ({ logo }: { logo?: React.ReactNode }) => {
+const artwork = new DOMParser().parseFromString(logo, "image/svg+xml")
+const [j, ...k] = Array.from(artwork.querySelectorAll("path"), (p) =>
+	p.getAttribute("d")!
+)
+const monogram = (
+	<svg
+		className={styles["logo"]}
+		role='img'
+		aria-label='Kenneth Jørgensen'
+		viewBox={artwork.documentElement.getAttribute("viewBox")!}
+	>
+		<g data-letter='K'>
+			{k.map((d) => (
+				<path key={d} d={d} />
+			))}
+		</g>
+		<path data-letter='J' d={j} />
+	</svg>
+)
+
+const Nav = () => {
 	const { pathname } = useLocation()
 	const isHome = stripLocalePrefix(pathname) === "/"
 	const panelRef = useRef<HTMLDivElement>(null)
@@ -21,7 +41,6 @@ const Nav = ({ logo }: { logo?: React.ReactNode }) => {
 	const [activeSection, setActiveSection] = useState<string | null>(null)
 	const { locale, t, toggleLocale } = useI18n()
 	const { transitionTo } = usePageTransition()
-	const { homeHeroIntroReady } = useHeroIntro()
 
 	useEffect(() => {
 		const desktop = window.matchMedia("(min-width: 960px)")
@@ -60,7 +79,7 @@ const Nav = ({ logo }: { logo?: React.ReactNode }) => {
 			return
 		}
 
-		const sectionIds = ["about", "work", "expertise", "signal", "contact"]
+		const sectionIds = ["about", "work", "signal", "contact"]
 		const sections = sectionIds
 			.map((id) => document.getElementById(id))
 			.filter((section): section is HTMLElement => section !== null)
@@ -76,14 +95,14 @@ const Nav = ({ logo }: { logo?: React.ReactNode }) => {
 				})
 
 				const active = [...visibleSections.values()].sort(
-					(a, b) => b.intersectionRatio - a.intersectionRatio,
+					(a, b) => b.intersectionRatio - a.intersectionRatio
 				)[0]
 				setActiveSection(active?.target.id ?? null)
 			},
 			{
 				rootMargin: "-45% 0px -45% 0px",
 				threshold: [0, 0.01, 0.5, 1],
-			},
+			}
 		)
 
 		sections.forEach((section) => observer.observe(section))
@@ -101,7 +120,7 @@ const Nav = ({ logo }: { logo?: React.ReactNode }) => {
 		}
 
 		const focusable = Array.from(
-			panel.querySelectorAll<HTMLElement>("a, button"),
+			panel.querySelectorAll<HTMLElement>("a, button")
 		)
 		focusable[0]?.focus({ preventScroll: true })
 		const onKey = (event: KeyboardEvent) => {
@@ -134,11 +153,11 @@ const Nav = ({ logo }: { logo?: React.ReactNode }) => {
 			const panel = panelRef.current
 			if (!panel) return
 			const links = panel.querySelectorAll<HTMLElement>(
-				`.${styles["menu-links"]} a`,
+				`.${styles["menu-links"]} a`
 			)
 			gsap.killTweensOf([panel, ...links])
 			const reduced = window.matchMedia(
-				"(prefers-reduced-motion: reduce)",
+				"(prefers-reduced-motion: reduce)"
 			).matches
 			gsap.set(panel, {
 				pointerEvents: open ? "auto" : "none",
@@ -160,11 +179,11 @@ const Nav = ({ logo }: { logo?: React.ReactNode }) => {
 						duration: 0.46,
 						stagger: 0.045,
 						ease: "power3.out",
-					},
+					}
 				)
 			}
 		},
-		{ dependencies: [open], scope: panelRef },
+		{ dependencies: [open], scope: panelRef }
 	)
 
 	const go = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -182,7 +201,7 @@ const Nav = ({ logo }: { logo?: React.ReactNode }) => {
 		<>
 			<nav
 				data-site-nav
-				className={`${styles["nav"]} ${pastHero ? styles["compact"] : ""} ${navHidden && !open ? styles["nav-hidden"] : ""} ${!homeHeroIntroReady ? styles["nav-intro-pending"] : ""}`}
+				className={`${styles["nav"]} ${pastHero ? styles["compact"] : ""} ${navHidden && !open ? styles["nav-hidden"] : ""}`}
 				aria-label={locale === "nb" ? "Hovednavigasjon" : "Main navigation"}
 			>
 				<AnimatedLink
@@ -192,19 +211,11 @@ const Nav = ({ logo }: { logo?: React.ReactNode }) => {
 					animateText={false}
 					className={styles["identity"]}
 				>
-					{logo ?? (
-						<img
-							src='/kj-logo.svg'
-							alt='Kenneth Jørgensen'
-							width='156'
-							height='188'
-						/>
-					)}
+					{monogram}
 				</AnimatedLink>
 				<div className={styles["top-links"]} aria-hidden={open}>
 					<AnimatedLink
 						data-intro-link
-						animateText={false}
 						href='/#work'
 						onClick={(event) => go(event, "/#work")}
 						className={activeSection === "work" ? styles["active"] : undefined}
@@ -213,23 +224,11 @@ const Nav = ({ logo }: { logo?: React.ReactNode }) => {
 					</AnimatedLink>
 					<AnimatedLink
 						data-intro-link
-						animateText={false}
 						href='/#about'
 						onClick={(event) => go(event, "/#about")}
 						className={activeSection === "about" ? styles["active"] : undefined}
 					>
 						{t.navAbout}
-					</AnimatedLink>
-					<AnimatedLink
-						data-intro-link
-						animateText={false}
-						href='/#expertise'
-						onClick={(event) => go(event, "/#expertise")}
-						className={
-							activeSection === "expertise" ? styles["active"] : undefined
-						}
-					>
-						{locale === "nb" ? "Ekspertise" : "Expertise"}
 					</AnimatedLink>
 				</div>
 				<div className={styles["actions"]}>
@@ -254,15 +253,11 @@ const Nav = ({ logo }: { logo?: React.ReactNode }) => {
 						data-intro-link
 						href='mailto:hei@kennethjorgensen.no'
 						className={styles["contact-action"]}
-						animateText={false}
 					>
 						<span className={styles["contact-identity"]} aria-hidden='true'>
 							<img src='/images/haio.webp' alt='' width='284' height='284' />
 						</span>
-						<span className={styles["contact-label"]}>
-							{locale === "nb" ? "Ta kontakt" : "Get in touch"}
-						</span>
-						<span aria-hidden='true'>↗</span>
+						{locale === "nb" ? "Ta kontakt" : "Get in touch"}
 					</AnimatedLink>
 					<button
 						data-intro-link
@@ -294,7 +289,6 @@ const Nav = ({ logo }: { logo?: React.ReactNode }) => {
 				<div className={styles["menu-inner"]}>
 					<div className={styles["menu-links"]}>
 						<AnimatedLink
-							animateText={false}
 							href='/#about'
 							onClick={(event) => go(event, "/#about")}
 							className={
@@ -302,10 +296,9 @@ const Nav = ({ logo }: { logo?: React.ReactNode }) => {
 							}
 						>
 							<span>00 /</span>
-							{locale === "nb" ? "Om" : "About"}
+							{locale === "nb" ? "Om meg" : "About"}
 						</AnimatedLink>
 						<AnimatedLink
-							animateText={false}
 							href='/#work'
 							onClick={(event) => go(event, "/#work")}
 							className={
@@ -316,36 +309,23 @@ const Nav = ({ logo }: { logo?: React.ReactNode }) => {
 							{locale === "nb" ? "Prosjekter" : "Work"}
 						</AnimatedLink>
 						<AnimatedLink
-							animateText={false}
-							href='/#expertise'
-							onClick={(event) => go(event, "/#expertise")}
-							className={
-								activeSection === "expertise" ? styles["active"] : undefined
-							}
-						>
-							<span>02 /</span>
-							{locale === "nb" ? "Ekspertise" : "Expertise"}
-						</AnimatedLink>
-						<AnimatedLink
-							animateText={false}
 							href='/#signal'
 							onClick={(event) => go(event, "/#signal")}
 							className={
 								activeSection === "signal" ? styles["active"] : undefined
 							}
 						>
-							<span>03 /</span>
-							{locale === "nb" ? "Levende signal" : "Live signal"}
+							<span>02 /</span>
+							{t.auroraEyebrow}
 						</AnimatedLink>
 						<AnimatedLink
-							animateText={false}
 							href='/#contact'
 							onClick={(event) => go(event, "/#contact")}
 							className={
 								activeSection === "contact" ? styles["active"] : undefined
 							}
 						>
-							<span>04 /</span>
+							<span>03 /</span>
 							{t.navContact}
 						</AnimatedLink>
 					</div>

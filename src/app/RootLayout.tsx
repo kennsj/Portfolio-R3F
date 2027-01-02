@@ -215,7 +215,9 @@ export default function RootLayout() {
 				<HeroIntroProvider>
 					<SimpleAnalytics collectDnt />
 
-					<ProgressiveBackground />
+					<div data-sky={isHome ? "" : undefined}>
+						<ProgressiveBackground />
+					</div>
 					<a className='skip-link' href='#main-content'>
 						{locale === "nb" ? "Hopp til innhold" : "Skip to content"}
 					</a>

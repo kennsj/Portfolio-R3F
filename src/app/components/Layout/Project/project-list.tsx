@@ -1,6 +1,6 @@
+import KMark from "../../UI/k-mark/k-mark";
 import type { AppLocale } from "../../../hooks/useI18n";
 import AnimatedLink from "../../UI/AnimatedLink/AnimatedLink";
-import ArrowIcon from "../../UI/ArrowIcon/ArrowIcon";
 import { featuredProjects, type ProjectSummary } from "./project-data";
 import styles from "./projects.module.css";
 
@@ -42,6 +42,32 @@ const ProjectList = ({
     >
       {projects.map((project, index) => {
         const expanded = expandedIndex === index;
+        const preview = (
+          <img
+            ref={(node) => setInlinePreviewRef(index, node)}
+            src={project.video}
+            alt={`${project.name} – ${locale === "nb" ? "forhåndsvisning" : "preview"}`}
+            width={project.width}
+            height={project.height}
+            decoding="async"
+            loading="lazy"
+          />
+        );
+        const projectLink = {
+          href: `/project/${project.slug}`,
+          "aria-label": `${viewProject} – ${project.name}`,
+          onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
+            if (
+              event.metaKey ||
+              event.ctrlKey ||
+              event.altKey ||
+              event.shiftKey
+            )
+              return;
+            event.preventDefault();
+            onSelect(index, project);
+          },
+        };
         const previewId = `preview-${project.slug}`;
         return (
           <li
@@ -80,25 +106,9 @@ const ProjectList = ({
                   {locale === "nb" ? "Kommer snart" : "Coming soon"}
                 </span>
               ) : (
-                <AnimatedLink
-                  className={styles["action"]}
-                  animateText={false}
-                  href={`/project/${project.slug}`}
-                  aria-label={`${viewProject} – ${project.name}`}
-                  onClick={(event) => {
-                    if (
-                      event.metaKey ||
-                      event.ctrlKey ||
-                      event.altKey ||
-                      event.shiftKey
-                    )
-                      return;
-                    event.preventDefault();
-                    onSelect(index, project);
-                  }}
-                >
+                <AnimatedLink className={styles["action"]} {...projectLink}>
                   {viewProject}
-                  <ArrowIcon />
+                  <KMark navigation direction="right" />
                 </AnimatedLink>
               )}
             </div>
@@ -108,15 +118,17 @@ const ProjectList = ({
               className={styles["inline-preview"]}
             >
               <p>{project.description[locale]}</p>
-              <img
-                ref={(node) => setInlinePreviewRef(index, node)}
-                src={project.video}
-                alt={`${project.name} – ${locale === "nb" ? "forhåndsvisning" : "preview"}`}
-                width={project.width}
-                height={project.height}
-                decoding="async"
-                loading="lazy"
-              />
+              {project.comingSoon ? (
+                preview
+              ) : (
+                <AnimatedLink
+                  data-cursor="project"
+                  animateText={false}
+                  {...projectLink}
+                >
+                  {preview}
+                </AnimatedLink>
+              )}
             </div>
           </li>
         );

@@ -1,0 +1,57 @@
+.mark {
+	flex: none;
+	overflow: visible;
+	vertical-align: -0.12em;
+	--travel: -4px 0;
+
+	&[data-direction="right"] {
+		transform: scaleX(-1);
+		--travel: 3px 0;
+	}
+
+	&[data-direction="up-right"] {
+		transform: rotate(-45deg) scaleX(-1);
+		--travel: 2px -2px;
+	}
+
+	&[data-direction="up"] {
+		transform: rotate(90deg);
+		--travel: 0 -4px;
+	}
+
+	path {
+		transform: translateY(var(--segment-offset, 0px));
+		opacity: var(--segment-opacity, 1);
+		transition:
+			transform 220ms var(--ease-out),
+			opacity var(--motion-micro) ease;
+	}
+
+	path:last-child {
+		transform: translateY(calc(-1 * var(--segment-offset, 0px)));
+		transition-delay: var(--segment-delay, 0ms);
+	}
+}
+
+.mark[data-navigation] {
+	transition:
+		translate 240ms var(--ease-out),
+		color 240ms ease;
+}
+
+a:is(:hover, :focus-visible) .mark[data-navigation] {
+	color: var(--aurora-mint);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	a:is(:hover, :focus-visible) .mark[data-navigation] {
+		translate: var(--travel);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mark[data-navigation],
+	.mark path {
+		transition: none;
+	}
+}

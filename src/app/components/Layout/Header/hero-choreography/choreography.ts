@@ -1,5 +1,5 @@
-import header from "../../app/components/Layout/Header/Header.module.scss"
-import nav from "../../app/components/Layout/Nav/Nav.module.scss"
+import header from "../Header.module.scss"
+import nav from "../../Nav/Nav.module.scss"
 import {
 	clamp,
 	generator,

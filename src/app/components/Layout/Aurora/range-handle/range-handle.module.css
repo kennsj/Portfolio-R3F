@@ -1,0 +1,79 @@
+.range {
+	position: relative;
+	display: flow-root;
+
+	/* The gap travels with the invisible native thumb. */
+	input[type="range"] {
+		background:
+			linear-gradient(var(--kp-color) 0 0) left center /
+				calc((100% - 44px) * var(--range-fraction)) 2px no-repeat,
+			linear-gradient(var(--rule-color) 0 0) right center /
+				calc((100% - 44px) * (1 - var(--range-fraction))) 2px no-repeat;
+	}
+
+	input[type="range"]::-webkit-slider-thumb {
+		width: 44px;
+		height: 44px;
+		opacity: 0;
+	}
+
+	input[type="range"]::-moz-range-thumb {
+		box-sizing: border-box;
+		width: 44px;
+		height: 44px;
+		opacity: 0;
+	}
+}
+
+.rail {
+	position: absolute;
+	inset: 0 22px;
+	pointer-events: none;
+}
+
+.pair {
+	position: absolute;
+	top: 50%;
+	left: var(--range-progress);
+	transform: translate(-50%, -50%);
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	width: 44px;
+	height: 24px;
+	color: var(--kp-color);
+
+	svg {
+		transition: translate var(--motion-micro) var(--ease-out);
+	}
+}
+
+@media (hover: hover) {
+	.range input:hover + .rail {
+		--spread: 1.5px;
+	}
+}
+
+.range input:focus-visible + .rail {
+	--spread: 1.5px;
+}
+
+.range input:active + .rail {
+	--spread: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.pair svg:first-child {
+		translate: calc(-1 * var(--spread, 0px)) 0;
+	}
+
+	.pair svg:last-child {
+		translate: var(--spread, 0px) 0;
+	}
+}
+
+@media (forced-colors: active) {
+	.pair {
+		color: ButtonText;
+	}
+}

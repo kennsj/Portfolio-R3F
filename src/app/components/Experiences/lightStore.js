@@ -4,6 +4,11 @@ export let targetAmbientIntensity = 2.2;
 export let targetAuroraSpeedMultiplier = 1;
 export let targetScrollSpeedMultiplier = 1;
 export let targetTransitionLightSurge = 1;
+export let footerProgress = 0;
+
+export function setFooterProgress(progress) {
+  footerProgress = progress;
+}
 
 export function setLightColor(color) {
   targetLightColor = color;
